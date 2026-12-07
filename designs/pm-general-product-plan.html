@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>通用项目管理 · 产品规划</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef3f7;
+      --ink: #0f1c2e;
+      --muted: #5a6b80;
+      --line: rgba(15, 28, 46, 0.12);
+      --panel: #fff;
+      --accent: #0b6e99;
+      --accent-soft: #e5f3f8;
+      --ok: #1a9b7a;
+      --warn: #c27b16;
+      --font: "IBM Plex Sans", "Noto Sans SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 480px at 8% -12%, rgba(11, 110, 153, 0.14), transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, rgba(26, 155, 122, 0.08), transparent 50%),
+        var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page { max-width: 1100px; margin: 0 auto; padding: 28px 20px 72px; }
+    .eyebrow { color: var(--accent); font-size: 12px; letter-spacing: .08em; font-weight: 700; text-transform: uppercase; }
+    h1 { margin: 6px 0 8px; font-size: 28px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 54em; }
+    .proto-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .proto-links a {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      text-decoration: none; color: #fff; background: var(--ink);
+    }
+    .proto-links a.ghost { background: var(--panel); color: var(--accent); border: 1px solid var(--line); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab {
+      border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+      border-radius: 999px; padding: 7px 14px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600;
+    }
+    .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .panel { display: none; }
+    .panel.on { display: block; }
+    h2 { font-size: 18px; margin: 22px 0 10px; }
+    h3 { font-size: 15px; margin: 0 0 8px; }
+    .callout {
+      border: 1px solid var(--line); background: var(--accent-soft);
+      border-radius: 12px; padding: 12px 14px; margin: 0 0 14px;
+    }
+    .callout.warn { background: #f8efe0; }
+    .callout.ok { background: #e8f4ec; }
+    .callout strong { display: block; margin-bottom: 4px; }
+    .grid { display: grid; gap: 12px; }
+    .g3 { grid-template-columns: repeat(3, 1fr); }
+    .g2 { grid-template-columns: repeat(2, 1fr); }
+    .g4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 860px) {
+      .g3, .g2, .g4 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .card .t { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .card ul { margin: 0; padding-left: 18px; }
+    .card li { margin: 4px 0; }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--panel);
+      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13px;
+    }
+    th, td {
+      text-align: left; vertical-align: top; padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { background: #e8eef3; font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      border: 1px solid var(--line); background: #fff; border-radius: 999px;
+      padding: 5px 12px; font-size: 12px; font-weight: 600;
+    }
+    .pill.on { background: var(--accent-soft); border-color: #9ec9db; color: var(--accent); }
+    .stat .v { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat .l { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .wire {
+      display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr);
+    }
+    @media (max-width: 860px) { .wire { grid-template-columns: 1fr; } }
+    .wire-frame {
+      border: 1.5px dashed rgba(15,28,46,0.22); border-radius: 12px;
+      background: rgba(255,255,255,0.7); padding: 12px; min-height: 160px;
+    }
+    .wire-frame .ttl { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .wire-frame .box {
+      border: 1px solid var(--line); border-radius: 8px; background: #f5f8fa;
+      padding: 8px; margin-bottom: 6px; font-size: 11px; color: var(--muted); font-weight: 600;
+    }
+    .wire-frame .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .wire-frame .row .box { margin: 0; min-height: 36px; }
+    .ia {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      font-size: 13px; font-weight: 600;
+    }
+    .ia span {
+      padding: 8px 12px; border-radius: 10px; background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .ia .arrow { color: var(--muted); border: 0; background: transparent; padding: 0; }
+    .foot {
+      margin-top: 24px; color: var(--muted); font-size: 12px;
+      border-top: 1px solid var(--line); padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="eyebrow">Launch · Post-deal Delivery · Independent PM</div>
+    <h1>通用项目管理软件 · 产品规划</h1>
+    <p class="lead">面向成交后交付团队的独立通用项目管理工具：以任务推进、计划可视、协作协同为核心；合同/商机仅作为「项目来源」之一，不做 CRM 内嵌交付经营。</p>
+    <div class="proto-links">
+      <a href="pm-portfolio.html">组合首页</a>
+      <a href="pm-project-workspace.html">项目工作台</a>
+      <a class="ghost" href="pm-resources.html">资源池</a>
+      <a class="ghost" href="pm-timesheets.html">工时管理</a>
+      <a class="ghost" href="pm-project-workspace.html#assign">任务分配</a>
+      <a class="ghost" href="pm-project-workspace.html#progress">进度管理</a>
+      <a class="ghost" href="pm-templates.html">行业模板</a>
+      <a class="ghost" href="pm-plan-wizard.html">生成计划</a>
+      <a class="ghost" href="pm-project-workspace.html#plan">任务计划</a>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="定位">定位</button>
+      <button class="tab" data-tab="IA">信息架构</button>
+      <button class="tab" data-tab="对象">对象模型</button>
+      <button class="tab" data-tab="流程">用户流程</button>
+      <button class="tab" data-tab="资源工时">资源与工时</button>
+      <button class="tab" data-tab="线框">线框清单</button>
+      <button class="tab" data-tab="分期">分期路线</button>
+    </div>
+
+    <section class="panel on" id="定位">
+      <div class="callout"><strong>一句话定位</strong>成交之后，用一个干净的项目工作台把交付做完——看板推进、里程碑盯梢、组合巡检；财务回款留给 CRM/财务系统。</div>
+      <div class="grid g3">
+        <div class="card"><div class="t">做什么</div><ul>
+          <li>项目组合与健康度巡检</li>
+          <li>工作台：概览 / 看板 / 任务分配 / 进度管理</li>
+          <li>人员资源池：技能、负载、跨项目指派</li>
+          <li>工时填报、审批与项目消耗汇总</li>
+          <li>从成交摘要轻量建项 + 行业模板</li>
+        </ul></div>
+        <div class="card"><div class="t">不做什么（首期）</div><ul>
+          <li>深度 CRM / 回款 / 开票经营</li>
+          <li>细粒度资源优化与多项目排程算法</li>
+          <li>完整 ERP 成本 / BOM</li>
+          <li>客户门户与复杂权限矩阵</li>
+        </ul></div>
+        <div class="card"><div class="t">差异化</div><ul>
+          <li>相对 Asana/Monday：默认「成交后交付」语境与模板</li>
+          <li>相对 Jira：轻工作流，重里程碑与组合健康度</li>
+          <li>相对 CRM 交付模块：独立产品壳，任务与计划是主轴</li>
+        </ul></div>
+      </div>
+      <h2>目标用户</h2>
+      <div class="grid g3">
+        <div class="card"><h3>项目经理</h3><p style="margin:0;color:var(--muted);font-size:13px">建项、拆里程碑、排任务、盯风险与进度</p></div>
+        <div class="card"><h3>执行成员</h3><p style="margin:0;color:var(--muted);font-size:13px">认领任务、更新状态、上传交付物、评论协同</p></div>
+        <div class="card"><h3>交付主管</h3><p style="margin:0;color:var(--muted);font-size:13px">看组合健康度、跨项目优先级与负载概览</p></div>
+      </div>
+      <h2>主场景叙事</h2>
+      <div class="card">销售成交后 → PM 从成交摘要创建项目并套用模板 → 团队在工作台推进任务 → 主管在组合页巡检红黄灯项目。</div>
+      <h2>角色权限（简述）</h2>
+      <table>
+        <thead><tr><th>角色</th><th>可做</th><th>不可做（首期）</th></tr></thead>
+        <tbody>
+          <tr><td>Owner / 管理员</td><td>工作区设置、模板、成员邀请</td><td>—</td></tr>
+          <tr><td>项目经理</td><td>建项/改计划、分配任务、改健康度备注</td><td>删除工作区</td></tr>
+          <tr><td>成员</td><td>更新自己的任务、评论、上传文件</td><td>改里程碑基线、删项目</td></tr>
+          <tr><td>只读观察者</td><td>查看组合与项目</td><td>任何写操作</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="IA">
+      <div class="callout"><strong>主导航</strong>组合 · 项目 · 资源池 · 工时 · 我的工作；配置：行业模板 · 生成计划。项目内二级：概览 / 任务计划 / 看板 / 任务分配 / 进度管理。</div>
+      <h2>应用结构</h2>
+      <div class="ia" style="margin-bottom:16px">
+        <span>组合首页</span><span class="arrow">→</span>
+        <span>项目列表</span><span class="arrow">→</span>
+        <span>项目工作台</span><span class="arrow">→</span>
+        <span>概览 / 看板 / …</span>
+      </div>
+      <div class="ia" style="margin-bottom:16px">
+        <span>我的工作</span><span class="arrow">→</span>
+        <span>任务详情（抽屉）</span>
+        <span style="margin-left:8px">报表</span>
+        <span>设置与模板</span>
+      </div>
+      <h2>与 CRM 交付稿的分流</h2>
+      <div class="grid g2">
+        <div class="card"><div class="t">本产品</div><ul>
+          <li>独立品牌壳 Launch PM</li>
+          <li>主路径：任务 / 看板 / 组合健康度</li>
+          <li>成交单 = 建项来源字段包</li>
+        </ul></div>
+        <div class="card"><div class="t">CRM 交付模块（现有 designs）</div><ul>
+          <li>嵌在 LTC：合同 → 回款</li>
+          <li>主路径：里程碑商务检查点</li>
+          <li>产值 / 开票 / 服务移交</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section class="panel" id="对象">
+      <h2>核心对象</h2>
+      <table>
+        <thead><tr><th>对象</th><th>优先级</th><th>关键字段</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Workspace</td><td>P0</td><td>名称、成员、默认模板</td><td>租户边界</td></tr>
+          <tr><td>Project</td><td>P0</td><td>来源(手动/成交导入)、状态、健康度、起止、负责人、规模标签</td><td>交付容器</td></tr>
+          <tr><td>Stage / Milestone</td><td>P0</td><td>顺序、计划/实际日期、完成状态</td><td>可来自模板</td></tr>
+          <tr><td>Task</td><td>P0</td><td>状态、负责人、优先级、截止日期、所属里程碑</td><td>日常推进单元</td></tr>
+          <tr><td>Person / Resource</td><td>P0</td><td>角色、技能、可用容量、本周负载</td><td>资源池；可被任务指派</td></tr>
+          <tr><td>Assignment</td><td>P0</td><td>任务、负责人、计划人天</td><td>连接 Task ↔ Person</td></tr>
+          <tr><td>Timesheet Entry</td><td>P0</td><td>日期、小时、任务、审批状态</td><td>回流实际进度与负载</td></tr>
+          <tr><td>Comment / Attachment</td><td>P1</td><td>作者、正文/文件、关联任务</td><td>协作</td></tr>
+          <tr><td>Template</td><td>P1</td><td>行业、阶段序列、默认任务包</td><td>建项向导选项</td></tr>
+        </tbody>
+      </table>
+      <h2>默认行业模板</h2>
+      <div class="pills" style="margin-bottom:12px">
+        <span class="pill on">软件实施</span>
+        <span class="pill on">系统集成 ICT</span>
+        <span class="pill">制造交付</span>
+        <span class="pill">专业服务</span>
+      </div>
+      <table>
+        <thead><tr><th>模板</th><th>阶段示意</th></tr></thead>
+        <tbody>
+          <tr><td>软件实施</td><td>启动 → 蓝图 → 配置开发 → UAT → 上线 → 稳定运行</td></tr>
+          <tr><td>系统集成 ICT</td><td>勘测 → 方案确认 → 采购到货 → 安装调试 → 初验 → 终验</td></tr>
+          <tr><td>制造交付</td><td>设计确认 → 排产 → 发货 → 安装 → 调试 → 验收</td></tr>
+          <tr><td>专业服务</td><td>SOW 确认 → 排期 → 执行 → 阶段汇报 → 验收</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="流程">
+      <h2>1. 成交建项</h2>
+      <table>
+        <thead><tr><th>步骤</th><th>用户动作</th><th>系统反馈</th><th>成功标准</th></tr></thead>
+        <tbody>
+          <tr><td>导入来源</td><td>粘贴/导入成交摘要（客户、范围、日期、规模）</td><td>预填项目字段</td><td>必填齐全</td></tr>
+          <tr><td>选模板</td><td>选择行业模板或空白</td><td>预览阶段与默认任务</td><td>模板确认</td></tr>
+          <tr><td>确认基线</td><td>调整里程碑日期与负责人</td><td>生成项目 + 任务包</td><td>进入工作台</td></tr>
+        </tbody>
+      </table>
+      <h2>2. 日常推进</h2>
+      <table>
+        <thead><tr><th>步骤</th><th>用户动作</th><th>系统反馈</th></tr></thead>
+        <tbody>
+          <tr><td>认领/拖拽</td><td>在看板或「我的工作」更新状态</td><td>进度与健康度重算（规则示意）</td></tr>
+          <tr><td>协同</td><td>评论、@成员、上传附件</td><td>活动流更新</td></tr>
+          <tr><td>阻塞</td><td>标记阻塞并写原因</td><td>项目健康度倾向黄/红</td></tr>
+        </tbody>
+      </table>
+      <h2>3. 计划调整</h2>
+      <div class="card">在时间线拖移任务/里程碑 → 若压过下游依赖，展示文案级冲突提示（首期不做自动重排）。</div>
+      <h2>4. 组合巡检</h2>
+      <div class="card">组合首页按健康度 / 逾期任务 / 本周里程碑筛选 → 点击项目卡片下钻工作台概览。</div>
+      <h2>5. 资源分配与工时</h2>
+      <div class="card">资源池查看负载 → 工作台任务分配改派 → 成员按任务填报工时 → 审批后回流进度与负载。</div>
+    </section>
+
+    <section class="panel" id="资源工时">
+      <div class="callout"><strong>本轮新增模块</strong>人员资源池、任务分配、工时、进度，以及<strong>行业模板库 + 一键生成任务计划</strong>：选行业与项目类型 → 生成 WBS → 工作台继续分配与推进。</div>
+      <div class="grid g2">
+        <div class="card"><h3>资源池</h3><ul>
+          <li>人员名册、技能标签、在职类型</li>
+          <li>本周负载条 + 5 周热力</li>
+          <li>从池内一键指派到项目任务</li>
+        </ul></div>
+        <div class="card"><h3>任务分配</h3><ul>
+          <li>工作台「任务分配」页批量改派</li>
+          <li>看板卡片快捷分配抽屉</li>
+          <li>按负载/技能推荐人选</li>
+        </ul></div>
+        <div class="card"><h3>工时管理</h3><ul>
+          <li>周视图按任务填报</li>
+          <li>项目经理审批（含加班）</li>
+          <li>按项目/角色汇总偏差</li>
+        </ul></div>
+        <div class="card"><h3>进度管理</h3><ul>
+          <li>计划 vs 实际阶段对照</li>
+          <li>工时消耗与里程碑达成</li>
+          <li>预测完工与恢复路径</li>
+        </ul></div>
+      </div>
+      <h2>对象补充</h2>
+      <table>
+        <thead><tr><th>对象</th><th>关键字段</th><th>关系</th></tr></thead>
+        <tbody>
+          <tr><td>Resource / Person</td><td>角色、技能、周容量、负载%</td><td>可分配到多项目任务</td></tr>
+          <tr><td>Assignment</td><td>任务、负责人、计划人天</td><td>Task ↔ Person</td></tr>
+          <tr><td>TimesheetEntry</td><td>日期、小时、任务、状态(草稿/待审/已通过)</td><td>回流 Project 实际进度</td></tr>
+          <tr><td>ProgressBaseline</td><td>计划% / 实际% / 预测完工</td><td>按 Stage 汇总</td></tr>
+          <tr><td>PlanTemplate</td><td>行业、项目类型、阶段序列、默认任务包</td><td>生成 Project Plan / WBS</td></tr>
+        </tbody>
+      </table>
+      <h2>模板一键生成流程</h2>
+      <table>
+        <thead><tr><th>步骤</th><th>页面</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>浏览模板</td><td>行业模板库</td><td>查看阶段与任务包预览</td></tr>
+          <tr><td>选择行业/类型</td><td>生成计划向导</td><td>锁定模板骨架</td></tr>
+          <tr><td>填写项目信息</td><td>生成计划向导</td><td>名称、周期、PM、来源</td></tr>
+          <tr><td>一键生成</td><td>向导 → 工作台·任务计划</td><td>可编辑 WBS，再分配与推进</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="线框">
+      <div class="callout ok"><strong>高保真范围（更新）</strong>组合、工作台（概览/任务计划/看板/分配/进度）、资源池、工时、行业模板库、一键生成计划向导均已落地。</div>
+      <div class="wire">
+        <div class="wire-frame">
+          <div class="ttl">组合首页 ★ 高保真</div>
+          <div class="box">顶栏 KPI：在施项目 / 逾期任务 / 本周里程碑 / 健康度</div>
+          <div class="row">
+            <div class="box">筛选</div>
+            <div class="box">视图切换</div>
+            <div class="box">新建</div>
+          </div>
+          <div class="box" style="min-height:72px;margin-top:6px">项目卡片 / 表格列表 → 下钻工作台</div>
+        </div>
+        <div class="wire-frame">
+          <div class="ttl">项目工作台 ★ 高保真</div>
+          <div class="box">项目头：名称 / 健康度 / 来源标签 / 成员</div>
+          <div class="box">二级导航：概览 | 看板 | 列表 | …</div>
+          <div class="row">
+            <div class="box">里程碑条</div>
+            <div class="box">近期任务</div>
+            <div class="box">风险</div>
+          </div>
+        </div>
+        <div class="wire-frame">
+          <div class="ttl">项目列表</div>
+          <div class="box">表头：名称 / 来源 / 状态 / PM / 健康度 / 进度</div>
+          <div class="box">批量操作条（示意）</div>
+        </div>
+        <div class="wire-frame">
+          <div class="ttl">建项向导 · 3 步</div>
+          <div class="row">
+            <div class="box">1 来源</div>
+            <div class="box">2 模板</div>
+            <div class="box">3 确认</div>
+          </div>
+          <div class="box" style="margin-top:6px">右侧字段预览</div>
+        </div>
+        <div class="wire-frame">
+          <div class="ttl">我的工作</div>
+          <div class="box">今日 / 本周 / 逾期 分组</div>
+          <div class="box">任务行 → 打开抽屉</div>
+        </div>
+        <div class="wire-frame">
+          <div class="ttl">时间线（示意）</div>
+          <div class="box">泳道：里程碑 + 任务条</div>
+          <div class="box">拖移冲突提示文案</div>
+        </div>
+        <div class="wire-frame">
+          <div class="ttl">设置 · 模板</div>
+          <div class="box">四行业模板只读预览</div>
+          <div class="box">阶段序列编辑（后期）</div>
+        </div>
+        <div class="wire-frame">
+          <div class="ttl">报表</div>
+          <div class="box">准时率 / 吞吐 / 成员负载粗览</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="分期">
+      <div class="grid g3" style="margin-bottom:14px">
+        <div class="card stat"><div class="v">MVP</div><div class="l">组合 + 工作台 + 任务</div></div>
+        <div class="card stat"><div class="v">V1.1</div><div class="l">模板与时间线</div></div>
+        <div class="card stat"><div class="v">V1.2</div><div class="l">报表与集成</div></div>
+      </div>
+      <table>
+        <thead><tr><th>阶段</th><th>范围</th><th>业务价值</th></tr></thead>
+        <tbody>
+          <tr><td>MVP</td><td>组合、工作台（概览/看板/分配/进度）、资源池、工时填报与审批、成交导入建项</td><td>交付在管、人天可配、进度可解释</td></tr>
+          <tr><td>V1.1</td><td>四行业模板可编辑、简易甘特、里程碑依赖提示、文件区</td><td>计划更稳、复制更快</td></tr>
+          <tr><td>V1.2</td><td>组合报表、CRM/日历只读集成、通知摘要、自动负载预警</td><td>主管决策与生态衔接</td></tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top:14px"><strong>原型入口</strong>
+        <a href="pm-portfolio.html" style="color:var(--accent);font-weight:700">组合</a> ·
+        <a href="pm-project-workspace.html" style="color:var(--accent);font-weight:700">工作台</a> ·
+        <a href="pm-resources.html" style="color:var(--accent);font-weight:700">资源池</a> ·
+        <a href="pm-timesheets.html" style="color:var(--accent);font-weight:700">工时</a>
+      </div>
+    </section>
+
+    <p class="foot">原则：成交后语境清楚，但不把财务回款做成主路径；组合页回答「哪些项目要管」，工作台回答「这个项目怎么推进」。</p>
+  </div>
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.panel');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('on'));
+        panels.forEach((p) => p.classList.remove('on'));
+        tab.classList.add('on');
+        document.getElementById(tab.dataset.tab).classList.add('on');
+      });
+    });
+  </script>
+</body>
+</html>

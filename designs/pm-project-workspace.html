@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>项目工作台 · 省政务云二期扩容 · Launch PM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f1c2e;
+      --ink-2: #3a4b61;
+      --ink-3: #6a7b90;
+      --line: rgba(15, 28, 46, 0.08);
+      --line-2: rgba(15, 28, 46, 0.13);
+      --panel: rgba(255, 255, 255, 0.82);
+      --accent: #0b6e99;
+      --accent-2: #1487b8;
+      --teal: #1a9b7a;
+      --amber: #c27b16;
+      --rose: #c24a5a;
+      --indigo: #3d5a99;
+      --bg1: #eef3f7;
+      --bg2: #f5f8fa;
+      --shadow: 0 12px 28px rgba(15, 28, 46, 0.06);
+      --r: 14px;
+      --font: "IBM Plex Sans", "Noto Sans SC", sans-serif;
+      --side: 220px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 460px at 0% -8%, rgba(11, 110, 153, 0.14), transparent 55%),
+        radial-gradient(780px 380px at 100% 0%, rgba(26, 155, 122, 0.08), transparent 50%),
+        linear-gradient(168deg, var(--bg2), var(--bg1));
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: grid; grid-template-columns: var(--side) 1fr; min-height: 100vh; }
+    .nav {
+      border-right: 1px solid var(--line-2);
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(12px);
+      padding: 18px 14px;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .brand {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 4px; padding: 0 8px;
+    }
+    .brand-sub {
+      font-size: 11px; font-weight: 600; color: var(--ink-3);
+      padding: 0 8px 18px;
+    }
+    .nav-group {
+      font-size: 11px; font-weight: 700; color: var(--ink-3);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin: 16px 8px 8px;
+    }
+    .nav a {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 10px; border-radius: 10px;
+      color: var(--ink-2); text-decoration: none;
+      font-size: 13px; font-weight: 600;
+    }
+    .nav a.on, .nav a:hover { background: rgba(11,110,153,0.1); color: var(--accent); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+    .main { padding: 18px 22px 40px; min-width: 0; }
+    .crumb {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 14px;
+    }
+    .crumb a { color: var(--accent); text-decoration: none; }
+    .crumb .sep { opacity: 0.45; }
+    .header {
+      display: grid; grid-template-columns: 1fr auto; gap: 16px;
+      align-items: start; margin-bottom: 14px;
+    }
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+    }
+    .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+    h1 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+    .health {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: rgba(194,123,22,0.12); color: var(--amber);
+    }
+    .health i {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(194,123,22,0.2);
+    }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+      background: rgba(11,110,153,0.1); color: var(--accent);
+    }
+    .tag.deal { background: rgba(61,90,153,0.12); color: var(--indigo); }
+    .meta {
+      display: flex; flex-wrap: wrap; gap: 6px 18px;
+      font-size: 13px; color: var(--ink-2); font-weight: 500;
+    }
+    .meta b { color: var(--ink); font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .btn {
+      border: 1px solid var(--line-2); background: var(--panel);
+      backdrop-filter: blur(10px); font: inherit; font-size: 13px; font-weight: 600;
+      color: var(--ink); cursor: pointer; padding: 8px 13px; border-radius: 10px;
+      text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .panel {
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.7); border-radius: var(--r);
+      box-shadow: var(--shadow); padding: 16px; min-width: 0;
+    }
+    .ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .pt { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .ps { margin-top: 3px; font-size: 12px; color: var(--ink-3); font-weight: 500; }
+    .stages { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stage {
+      position: relative; padding: 12px 12px 14px; border-radius: var(--r);
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .stage::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line-2);
+    }
+    .stage.done::before { background: var(--teal); }
+    .stage.now::before { background: var(--accent); }
+    .stage.risk::before { background: var(--amber); }
+    .stage .n { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 4px; }
+    .stage.done .n { color: var(--teal); }
+    .stage.now .n { color: var(--accent); }
+    .stage.risk .n { color: var(--amber); }
+    .stage .name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .stage .s { font-size: 12px; color: var(--ink-3); font-weight: 500; line-height: 1.4; }
+    .stage.now {
+      outline: 1px solid rgba(11,110,153,0.28);
+      background: linear-gradient(180deg, rgba(11,110,153,0.06), rgba(255,255,255,0.82));
+    }
+    .stage.risk {
+      outline: 1px solid rgba(194,123,22,0.28);
+      background: linear-gradient(180deg, rgba(194,123,22,0.07), rgba(255,255,255,0.82));
+    }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding: 4px;
+      background: rgba(255,255,255,0.45); border: 1px solid var(--line);
+      border-radius: 12px; width: fit-content; max-width: 100%;
+    }
+    .tab {
+      border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600;
+      color: var(--ink-2); padding: 8px 12px; border-radius: 9px; cursor: pointer;
+    }
+    .tab.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,28,46,0.08); }
+    .tab.mute { opacity: 0.55; cursor: default; }
+    .view { display: none; }
+    .view.on { display: block; }
+    .grid { display: grid; grid-template-columns: 1.35fr 1fr 0.95fr; gap: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi { padding: 14px; }
+    .kl { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 8px; }
+    .kv { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .kf { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+    .kf.warn { color: var(--amber); }
+    .kf.ok { color: var(--teal); }
+    .list { display: flex; flex-direction: column; gap: 0; }
+    .item {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--line);
+    }
+    .item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .item:first-child { padding-top: 0; }
+    .item .ttl { font-size: 13px; font-weight: 700; }
+    .item .sub { margin-top: 3px; font-size: 12px; color: var(--ink-3); font-weight: 500; }
+    .chip {
+      display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px; white-space: nowrap; height: fit-content;
+    }
+    .chip.ok { color: var(--teal); background: rgba(26,155,122,0.12); }
+    .chip.run { color: var(--accent); background: rgba(11,110,153,0.1); }
+    .chip.warn { color: var(--amber); background: rgba(194,123,22,0.12); }
+    .chip.risk { color: var(--rose); background: rgba(194,74,90,0.1); }
+    .chip.mute { color: var(--ink-3); background: rgba(106,123,144,0.12); }
+    .bar { height: 8px; border-radius: 999px; background: rgba(15,28,46,0.06); overflow: hidden; margin-top: 8px; }
+    .bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .bar.warn > span { background: linear-gradient(90deg, var(--amber), #d49a3a); }
+    .team { display: flex; flex-direction: column; gap: 10px; }
+    .person { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); flex-shrink: 0;
+    }
+    .avatar.t2 { background: var(--teal); }
+    .avatar.t3 { background: var(--indigo); }
+    .avatar.t4 { background: var(--amber); }
+    .person .nm { font-size: 13px; font-weight: 700; }
+    .person .rl { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+    .note {
+      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(194,123,22,0.08); border: 1px solid rgba(194,123,22,0.18);
+      font-size: 13px; color: var(--ink-2); font-weight: 500; line-height: 1.55;
+    }
+    .note strong { color: var(--amber); font-weight: 700; }
+    .board {
+      display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr));
+      gap: 12px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .col {
+      background: rgba(255,255,255,0.55); border: 1px solid var(--line);
+      border-radius: var(--r); padding: 12px; min-height: 420px;
+    }
+    .col-h {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; gap: 8px;
+    }
+    .col-h .name { font-size: 13px; font-weight: 700; }
+    .col-h .cnt {
+      font-size: 11px; font-weight: 700; color: var(--ink-3);
+      background: rgba(15,28,46,0.06); padding: 3px 8px; border-radius: 999px;
+    }
+    .task {
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: var(--shadow); border-radius: 12px; padding: 12px;
+      margin-bottom: 10px; cursor: grab;
+    }
+    .task:active { cursor: grabbing; }
+    .task .tt { font-size: 13px; font-weight: 700; margin-bottom: 6px; line-height: 1.35; }
+    .task .tm { font-size: 12px; color: var(--ink-3); font-weight: 500; margin-bottom: 10px; }
+    .task .tf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .prio {
+      font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      padding: 3px 6px; border-radius: 5px;
+    }
+    .prio.high { color: var(--rose); background: rgba(194,74,90,0.1); }
+    .prio.med { color: var(--amber); background: rgba(194,123,22,0.12); }
+    .prio.low { color: var(--ink-3); background: rgba(106,123,144,0.12); }
+    .who {
+      width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
+      font-size: 10px; font-weight: 700; color: #fff; background: var(--accent);
+    }
+    .who.t2 { background: var(--teal); }
+    .who.t3 { background: var(--indigo); }
+    .board-tools {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      justify-content: space-between; margin-bottom: 12px;
+    }
+    .hint { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+    .assign-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .assign-table th {
+      text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-3);
+      letter-spacing: 0.04em; text-transform: uppercase; padding: 0 10px 10px 0;
+      border-bottom: 1px solid var(--line-2); white-space: nowrap;
+    }
+    .assign-table td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); vertical-align: middle; font-weight: 500; }
+    .assign-table tr:last-child td { border-bottom: 0; }
+    .assign-table select {
+      border: 1px solid var(--line-2); border-radius: 8px; padding: 7px 10px;
+      font: inherit; font-size: 12px; font-weight: 600; background: #f8fafb; min-width: 110px;
+    }
+    .progress-lanes { display: flex; flex-direction: column; gap: 14px; }
+    .lane-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+    .lane-head .n { font-size: 13px; font-weight: 700; }
+    .lane-head .m { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+    .dual-bar { position: relative; height: 14px; border-radius: 999px; background: rgba(15,28,46,0.06); overflow: hidden; }
+    .dual-bar .plan { position: absolute; inset: 0 auto 0 0; background: rgba(11,110,153,0.22); border-radius: inherit; }
+    .dual-bar .act { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: inherit; }
+    .dual-bar.warn .act { background: linear-gradient(90deg, var(--amber), #d49a3a); }
+    .dual-bar.risk .act { background: linear-gradient(90deg, var(--rose), #d46a78); }
+    .dual-bar.ok .act { background: linear-gradient(90deg, var(--teal), #2bb08a); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 12px; }
+    .legend i { display: inline-block; width: 12px; height: 8px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+    .legend .p { background: rgba(11,110,153,0.22); }
+    .legend .a { background: var(--accent); }
+    .drawer {
+      position: fixed; inset: 0; background: rgba(15,28,46,0.28); display: none;
+      align-items: stretch; justify-content: flex-end; z-index: 40;
+    }
+    .drawer.on { display: flex; }
+    .drawer-panel {
+      width: min(400px, 100%); background: #fff; padding: 20px;
+      box-shadow: -12px 0 40px rgba(15,28,46,0.12); overflow: auto;
+    }
+    .field { margin: 14px 0; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-3); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px;
+      font: inherit; font-size: 13px; background: #f8fafb;
+    }
+    .toast-inline { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--teal); display: none; }
+    .split-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; }
+    .plan-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .wbs { display: flex; flex-direction: column; gap: 8px; }
+    .wbs-stage { border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.9); overflow: hidden; }
+    .wbs-stage summary {
+      list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between;
+      gap: 10px; align-items: center; font-size: 13px; font-weight: 700; background: rgba(15,28,46,0.02);
+    }
+    .wbs-stage summary::-webkit-details-marker { display: none; }
+    .wbs-stage .tasks { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .wbs-task {
+      display: grid; grid-template-columns: 18px 1.4fr 0.7fr 0.7fr 0.6fr auto; gap: 8px; align-items: center;
+      padding: 8px 10px; border-radius: 8px; background: #f8fafb; border: 1px solid var(--line);
+      font-size: 12px; font-weight: 600;
+    }
+    @media (max-width: 900px) {
+      .wbs-task { grid-template-columns: 18px 1fr auto; }
+      .wbs-task input[data-field="dur"], .wbs-task select, .wbs-task span { display: none; }
+    }
+    .wbs-task input[type="text"], .wbs-task select {
+      width: 100%; border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 8px;
+      font: inherit; font-size: 12px; font-weight: 600; background: #fff;
+    }
+    .wbs-task .del { border: 0; background: transparent; color: var(--rose); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .plan-banner {
+      margin-bottom: 12px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(11,110,153,0.08); border: 1px solid rgba(11,110,153,0.18);
+      font-size: 13px; font-weight: 500; color: var(--ink-2);
+    }
+    .plan-banner strong { color: var(--accent); font-weight: 700; }
+    @media (max-width: 1200px) {
+      .grid, .grid-2, .split-2 { grid-template-columns: 1fr 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .stages { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; }
+      .nav { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line-2); }
+      .grid, .grid-2, .split-2 { grid-template-columns: 1fr !important; }
+      .stages { grid-template-columns: 1fr 1fr; }
+      .header { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav" aria-label="主导航">
+      <div class="brand">Launch PM</div>
+      <div class="brand-sub">成交后交付工作台</div>
+      <div class="nav-group">工作区</div>
+      <a href="pm-portfolio.html"><span class="dot"></span>组合</a>
+      <a class="on" href="pm-portfolio.html"><span class="dot"></span>项目</a>
+      <a href="pm-resources.html"><span class="dot"></span>资源池</a>
+      <a href="pm-timesheets.html"><span class="dot"></span>工时</a>
+      <a href="pm-project-workspace.html#assign"><span class="dot"></span>我的工作</a>
+      <div class="nav-group">配置</div>
+      <a href="pm-templates.html"><span class="dot"></span>行业模板</a>
+      <a href="pm-plan-wizard.html"><span class="dot"></span>生成计划</a>
+      <a href="pm-general-product-plan.html"><span class="dot"></span>产品规划</a>
+    </aside>
+
+    <main class="main">
+      <div class="crumb">
+        <a href="pm-portfolio.html">组合</a><span class="sep">/</span>
+        <a href="pm-portfolio.html">在施项目</a><span class="sep">/</span>
+        <span>省政务云二期扩容</span>
+      </div>
+
+      <div class="header">
+        <div>
+          <div class="eyebrow">Project workspace</div>
+          <div class="title-row">
+            <h1>省政务云二期扩容</h1>
+            <span class="health"><i></i>关注</span>
+            <span class="tag deal">成交导入</span>
+            <span class="tag">ICT 模板</span>
+          </div>
+          <div class="meta">
+            <span>项目经理 <b>刘振华</b></span>
+            <span>客户 <b>省大数据局</b></span>
+            <span>周期 <b>2025-09-01 → 2026-03-28</b></span>
+            <span>规模 <b>大型交付</b></span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="pm-portfolio.html">返回组合</a>
+          <a class="btn" href="pm-templates.html">行业模板</a>
+          <a class="btn" href="pm-plan-wizard.html">从模板生成</a>
+          <button class="btn primary" type="button" data-jump="plan">任务计划</button>
+        </div>
+      </div>
+
+      <section class="stages" aria-label="里程碑阶段">
+        <div class="stage done"><div class="n">01</div><div class="name">勘测</div><div class="s">已完成</div></div>
+        <div class="stage done"><div class="n">02</div><div class="name">方案确认</div><div class="s">已完成</div></div>
+        <div class="stage done"><div class="n">03</div><div class="name">采购到货</div><div class="s">已完成</div></div>
+        <div class="stage risk"><div class="n">04</div><div class="name">安装调试</div><div class="s">2 项逾期</div></div>
+        <div class="stage now"><div class="n">05</div><div class="name">初验</div><div class="s">本周准备</div></div>
+        <div class="stage"><div class="n">06</div><div class="name">终验</div><div class="s">计划 03-28</div></div>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="项目视图">
+        <button class="tab on" type="button" data-tab="overview">概览</button>
+        <button class="tab" type="button" data-tab="plan">任务计划</button>
+        <button class="tab" type="button" data-tab="board">看板</button>
+        <button class="tab" type="button" data-tab="assign">任务分配</button>
+        <button class="tab" type="button" data-tab="progress">进度管理</button>
+        <button class="tab mute" type="button" title="后续迭代">文件</button>
+      </div>
+
+      <section class="view on" id="overview" aria-label="概览">
+        <div class="kpis">
+          <div class="panel kpi"><div class="kl">整体进度</div><div class="kv">62%</div><div class="kf warn">落后计划 6%</div><div class="bar warn"><span style="width:62%"></span></div></div>
+          <div class="panel kpi"><div class="kl">开放任务</div><div class="kv">24</div><div class="kf">进行中 9 · 阻塞 3</div></div>
+          <div class="panel kpi"><div class="kl">逾期任务</div><div class="kv">3</div><div class="kf warn">集中在安装调试</div></div>
+          <div class="panel kpi"><div class="kl">本周到期</div><div class="kv">5</div><div class="kf ok">含初验清单 2</div></div>
+        </div>
+
+        <div class="grid">
+          <div class="stack">
+            <div class="panel">
+              <div class="ph">
+                <div>
+                  <h2 class="pt">近期任务</h2>
+                  <p class="ps">按截止日期排序 · 点击可在看板中定位</p>
+                </div>
+                <button class="tab" type="button" data-jump="board" style="border:1px solid var(--line-2);background:#fff">去看板</button>
+              </div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">机房综合布线复测</div><div class="sub">安装调试 · 周凯 · 昨天到期</div></div><span class="chip risk">逾期</span></div>
+                <div class="item"><div><div class="ttl">核心交换机联调记录归档</div><div class="sub">安装调试 · 陈可 · 今天</div></div><span class="chip warn">今天</span></div>
+                <div class="item"><div><div class="ttl">初验材料清单确认</div><div class="sub">初验 · 刘振华 · 明天</div></div><span class="chip run">明天</span></div>
+                <div class="item"><div><div class="ttl">客户现场陪同窗口预约</div><div class="sub">初验 · 陈可 · 周五</div></div><span class="chip mute">本周</span></div>
+                <div class="item"><div><div class="ttl">遗留问题闭环跟踪表</div><div class="sub">安装调试 · 周凯 · 下周一</div></div><span class="chip mute">下周</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">里程碑验收准备</h2><p class="ps">初验准出条件（清单示意）</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">安装调试报告 v0.9</div><div class="sub">待客户预审</div></div><span class="chip warn">进行中</span></div>
+                <div class="item"><div><div class="ttl">设备序列号台账</div><div class="sub">已上传</div></div><span class="chip ok">完成</span></div>
+                <div class="item"><div><div class="ttl">性能测试摘要</div><div class="sub">缺 2 项指标</div></div><span class="chip risk">缺口</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">风险与阻塞</h2><p class="ps">计入健康度</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">机房空调改造延期</div><div class="sub">影响布线复测 · 责任：现场分包</div></div><span class="chip risk">高</span></div>
+                <div class="item"><div><div class="ttl">初验窗口可能冲突</div><div class="sub">客户侧排期未确认</div></div><span class="chip warn">中</span></div>
+                <div class="item"><div><div class="ttl">备件到货差 1 项</div><div class="sub">不影响初验主路径</div></div><span class="chip mute">低</span></div>
+              </div>
+              <div class="note"><strong>健康度说明：</strong>安装调试阶段有逾期任务，且初验材料仍有缺口，组合页标记为「关注」。</div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">项目团队</h2><p class="ps">5 人在项</p></div></div>
+              <div class="team">
+                <div class="person"><div class="avatar">刘</div><div><div class="nm">刘振华</div><div class="rl">项目经理</div></div></div>
+                <div class="person"><div class="avatar t2">陈</div><div><div class="nm">陈可</div><div class="rl">交付工程师</div></div></div>
+                <div class="person"><div class="avatar t3">周</div><div><div class="nm">周凯</div><div class="rl">现场实施</div></div></div>
+                <div class="person"><div class="avatar t4">沈</div><div><div class="nm">沈悦</div><div class="rl">方案支持</div></div></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">来源摘要</h2><p class="ps">成交导入字段（只读）</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">成交单 #SO-2025-0918</div><div class="sub">导入于 2025-09-02</div></div></div>
+                <div class="item"><div><div class="ttl">范围要点</div><div class="sub">云平台扩容 · 网络改造 · 安全加固</div></div></div>
+                <div class="item"><div><div class="ttl">外部系统</div><div class="sub">回款与合同详见 CRM（本产品不主路径）</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="plan" aria-label="任务计划">
+        <div class="plan-banner" id="planBanner">
+          <strong>任务计划管理：</strong>维护阶段与任务 WBS。可从行业模板一键生成后在此增删改、调整工期与负责人。
+        </div>
+        <div class="plan-toolbar">
+          <div class="hint" id="planMeta">ICT · 系统集成模板 · 6 阶段</div>
+          <div class="actions">
+            <a class="btn" href="pm-templates.html">更换模板</a>
+            <a class="btn" href="pm-plan-wizard.html">重新生成</a>
+            <button class="btn" type="button" id="addPlanTask">添加任务</button>
+            <button class="btn primary" type="button" id="savePlan">保存计划</button>
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="panel">
+            <div class="ph">
+              <div>
+                <h2 class="pt">WBS / 任务计划</h2>
+                <p class="ps">按阶段展开 · 可编辑任务名称与工期</p>
+              </div>
+            </div>
+            <div class="wbs" id="planWbs"></div>
+            <div class="toast-inline" id="planToast">计划已保存（原型本地存储）。</div>
+          </div>
+          <div class="stack">
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">计划摘要</h2><p class="ps">生成结果统计</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">阶段数</div><div class="sub" id="sumStages">6</div></div></div>
+                <div class="item"><div><div class="ttl">任务数</div><div class="sub" id="sumTasks">16</div></div></div>
+                <div class="item"><div><div class="ttl">未分配</div><div class="sub" id="sumUnassigned">—</div></div><button class="btn" type="button" data-jump="assign" style="padding:6px 10px">去分配</button></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">下一步</h2><p class="ps">计划落地后的推进路径</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">1. 分配负责人</div><div class="sub">结合资源池负载</div></div><button class="btn" type="button" data-jump="assign">分配</button></div>
+                <div class="item"><div><div class="ttl">2. 看板推进</div><div class="sub">按状态拖拽执行</div></div><button class="btn" type="button" data-jump="board">看板</button></div>
+                <div class="item"><div><div class="ttl">3. 跟踪进度</div><div class="sub">计划 vs 实际对照</div></div><button class="btn" type="button" data-jump="progress">进度</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="board" aria-label="看板">
+        <div class="board-tools">
+          <div class="hint">列：待办 / 进行中 / 阻塞 / 完成 · 卡片可拖拽换列（原型）</div>
+          <button class="btn primary" type="button">新建任务</button>
+        </div>
+        <div class="board" id="kanban">
+          <div class="col" data-col="todo">
+            <div class="col-h"><span class="name">待办</span><span class="cnt">4</span></div>
+            <div class="task" draggable="true">
+              <div class="tt">初验材料清单确认</div>
+              <div class="tm">里程碑 · 初验 · 明天</div>
+              <div class="tf"><span class="prio high">高</span><div class="who">刘</div></div>
+            </div>
+            <div class="task" draggable="true">
+              <div class="tt">客户现场陪同窗口预约</div>
+              <div class="tm">里程碑 · 初验 · 周五</div>
+              <div class="tf"><span class="prio med">中</span><div class="who t2">陈</div></div>
+            </div>
+            <div class="task" draggable="true">
+              <div class="tt">性能测试摘要补全</div>
+              <div class="tm">里程碑 · 初验</div>
+              <div class="tf"><span class="prio high">高</span><div class="who t3">周</div></div>
+            </div>
+            <div class="task" draggable="true" data-task="终验预演日程草拟">
+              <div class="tt">终验预演日程草拟</div>
+              <div class="tm">里程碑 · 终验 · 未分配</div>
+              <div class="tf"><span class="prio low">低</span><button class="btn" type="button" data-open-assign="终验预演日程草拟" style="padding:4px 8px;font-size:11px">分配</button></div>
+            </div>
+          </div>
+          <div class="col" data-col="doing">
+            <div class="col-h"><span class="name">进行中</span><span class="cnt">3</span></div>
+            <div class="task" draggable="true">
+              <div class="tt">核心交换机联调记录归档</div>
+              <div class="tm">安装调试 · 今天</div>
+              <div class="tf"><span class="prio high">高</span><div class="who t2">陈</div></div>
+            </div>
+            <div class="task" draggable="true">
+              <div class="tt">安装调试报告 v0.9</div>
+              <div class="tm">文档 · 本周</div>
+              <div class="tf"><span class="prio med">中</span><div class="who">刘</div></div>
+            </div>
+            <div class="task" draggable="true">
+              <div class="tt">遗留问题闭环跟踪表</div>
+              <div class="tm">安装调试 · 下周一</div>
+              <div class="tf"><span class="prio med">中</span><div class="who t3">周</div></div>
+            </div>
+          </div>
+          <div class="col" data-col="blocked">
+            <div class="col-h"><span class="name">阻塞</span><span class="cnt">2</span></div>
+            <div class="task" draggable="true">
+              <div class="tt">机房综合布线复测</div>
+              <div class="tm">等待空调改造完工</div>
+              <div class="tf"><span class="prio high">高</span><div class="who t3">周</div></div>
+            </div>
+            <div class="task" draggable="true">
+              <div class="tt">备件到货签收</div>
+              <div class="tm">差 1 SKU · 采购中</div>
+              <div class="tf"><span class="prio low">低</span><div class="who t2">陈</div></div>
+            </div>
+          </div>
+          <div class="col" data-col="done">
+            <div class="col-h"><span class="name">完成</span><span class="cnt">3</span></div>
+            <div class="task" draggable="true">
+              <div class="tt">设备开箱点验</div>
+              <div class="tm">采购到货</div>
+              <div class="tf"><span class="prio med">中</span><div class="who t2">陈</div></div>
+            </div>
+            <div class="task" draggable="true">
+              <div class="tt">方案确认签字</div>
+              <div class="tm">方案确认</div>
+              <div class="tf"><span class="prio high">高</span><div class="who">刘</div></div>
+            </div>
+            <div class="task" draggable="true">
+              <div class="tt">现场勘测报告</div>
+              <div class="tm">勘测</div>
+              <div class="tf"><span class="prio med">中</span><div class="who t3">周</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="assign" aria-label="任务分配">
+        <div class="split-2">
+          <div class="panel">
+            <div class="ph">
+              <div>
+                <h2 class="pt">任务分配台</h2>
+                <p class="ps">结合资源池负载，改派负责人与计划人天</p>
+              </div>
+              <a class="link" href="pm-resources.html">打开资源池</a>
+            </div>
+            <div style="overflow:auto">
+              <table class="assign-table">
+                <thead>
+                  <tr><th>任务</th><th>阶段</th><th>优先级</th><th>负责人</th><th>计划人天</th><th></th></tr>
+                </thead>
+                <tbody id="assignBody">
+                  <tr>
+                    <td><span class="pn">机房综合布线复测</span><span class="pc">阻塞 · 昨到期</span></td>
+                    <td>安装调试</td>
+                    <td><span class="chip risk">高</span></td>
+                    <td>
+                      <select data-owner>
+                        <option>周凯（过载 110%）</option>
+                        <option>何峰（临界 104%）</option>
+                        <option selected>陈可（80%）</option>
+                        <option>待分配</option>
+                      </select>
+                    </td>
+                    <td><select><option>1</option><option selected>1.5</option><option>2</option></select></td>
+                    <td><button class="btn" type="button" data-save-row>保存</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pn">性能测试摘要补全</span><span class="pc">初验缺口</span></td>
+                    <td>初验</td>
+                    <td><span class="chip risk">高</span></td>
+                    <td>
+                      <select data-owner>
+                        <option selected>周凯（过载 110%）</option>
+                        <option>沈悦（67%）</option>
+                        <option>陈可（80%）</option>
+                        <option>待分配</option>
+                      </select>
+                    </td>
+                    <td><select><option selected>1</option><option>1.5</option><option>2</option></select></td>
+                    <td><button class="btn" type="button" data-save-row>保存</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pn">初验材料清单确认</span><span class="pc">明天到期</span></td>
+                    <td>初验</td>
+                    <td><span class="chip warn">中</span></td>
+                    <td>
+                      <select data-owner>
+                        <option selected>刘振华（90%）</option>
+                        <option>沈悦（67%）</option>
+                        <option>待分配</option>
+                      </select>
+                    </td>
+                    <td><select><option>0.5</option><option selected>1</option><option>1.5</option></select></td>
+                    <td><button class="btn" type="button" data-save-row>保存</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pn">终验预演日程草拟</span><span class="pc">尚未分配</span></td>
+                    <td>终验</td>
+                    <td><span class="chip mute">低</span></td>
+                    <td>
+                      <select data-owner>
+                        <option selected>待分配</option>
+                        <option>刘振华（90%）</option>
+                        <option>苏敏（70%）</option>
+                      </select>
+                    </td>
+                    <td><select><option selected>0.5</option><option>1</option></select></td>
+                    <td><button class="btn" type="button" data-save-row>保存</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pn">客户现场陪同窗口预约</span><span class="pc">本周五</span></td>
+                    <td>初验</td>
+                    <td><span class="chip warn">中</span></td>
+                    <td>
+                      <select data-owner>
+                        <option selected>陈可（80%）</option>
+                        <option>刘振华（90%）</option>
+                        <option>待分配</option>
+                      </select>
+                    </td>
+                    <td><select><option selected>0.5</option><option>1</option></select></td>
+                    <td><button class="btn" type="button" data-save-row>保存</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="toast-inline" id="assignToast">分配已保存，并同步资源池负载预测。</div>
+          </div>
+
+          <div class="stack">
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">推荐人选</h2><p class="ps">按技能匹配 + 负载</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">沈悦 · 方案/安全</div><div class="sub">本周负载 67% · 可接初验文档类</div></div><span class="chip ok">推荐</span></div>
+                <div class="item"><div><div class="ttl">陈可 · 网络联调</div><div class="sub">本周负载 80% · 可接部分现场支持</div></div><span class="chip run">可分配</span></div>
+                <div class="item"><div><div class="ttl">周凯 · 现场实施</div><div class="sub">本周负载 110% · 不建议新增</div></div><span class="chip risk">过载</span></div>
+              </div>
+              <a class="btn" style="margin-top:8px" href="pm-resources.html">在资源池改派</a>
+            </div>
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">分配规则</h2><p class="ps">原型提示</p></div></div>
+              <div class="note" style="margin-top:0"><strong>原则：</strong>单人周负载建议 ≤ 100%；过载指派需项目经理确认；保存后可在工时页按任务填报。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="progress" aria-label="进度管理">
+        <div class="kpis">
+          <div class="panel kpi"><div class="kl">计划进度</div><div class="kv">68%</div><div class="kf">按基线日程</div></div>
+          <div class="panel kpi"><div class="kl">实际进度</div><div class="kv">62%</div><div class="kf warn">落后 6 pts</div></div>
+          <div class="panel kpi"><div class="kl">工时消耗</div><div class="kv">454 / 420h</div><div class="kf risk">超计划 8%</div></div>
+          <div class="panel kpi"><div class="kl">里程碑达成</div><div class="kv">3 / 6</div><div class="kf">下一节点：初验</div></div>
+        </div>
+
+        <div class="split-2">
+          <div class="panel">
+            <div class="ph">
+              <div>
+                <h2 class="pt">阶段进度对照</h2>
+                <p class="ps">浅色=计划完成度 · 实色=实际完成度</p>
+              </div>
+              <a class="link" href="pm-timesheets.html">工时明细</a>
+            </div>
+            <div class="legend"><span><i class="p"></i>计划</span><span><i class="a"></i>实际</span></div>
+            <div class="progress-lanes">
+              <div>
+                <div class="lane-head"><span class="n">01 勘测</span><span class="m">实际 100% · 计划 100%</span></div>
+                <div class="dual-bar ok"><span class="plan" style="width:100%"></span><span class="act" style="width:100%"></span></div>
+              </div>
+              <div>
+                <div class="lane-head"><span class="n">02 方案确认</span><span class="m">实际 100% · 计划 100%</span></div>
+                <div class="dual-bar ok"><span class="plan" style="width:100%"></span><span class="act" style="width:100%"></span></div>
+              </div>
+              <div>
+                <div class="lane-head"><span class="n">03 采购到货</span><span class="m">实际 100% · 计划 100%</span></div>
+                <div class="dual-bar ok"><span class="plan" style="width:100%"></span><span class="act" style="width:100%"></span></div>
+              </div>
+              <div>
+                <div class="lane-head"><span class="n">04 安装调试</span><span class="m">实际 72% · 计划 90%</span></div>
+                <div class="dual-bar risk"><span class="plan" style="width:90%"></span><span class="act" style="width:72%"></span></div>
+              </div>
+              <div>
+                <div class="lane-head"><span class="n">05 初验</span><span class="m">实际 18% · 计划 25%</span></div>
+                <div class="dual-bar warn"><span class="plan" style="width:25%"></span><span class="act" style="width:18%"></span></div>
+              </div>
+              <div>
+                <div class="lane-head"><span class="n">06 终验</span><span class="m">实际 0% · 计划 0%</span></div>
+                <div class="dual-bar"><span class="plan" style="width:0%"></span><span class="act" style="width:0%"></span></div>
+              </div>
+            </div>
+            <div class="note"><strong>进度诊断：</strong>安装调试落后主因是现场阻塞与工时超耗；建议完成资源改派后重估初验日期。</div>
+          </div>
+
+          <div class="stack">
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">进度驱动因素</h2><p class="ps">本周变化</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">任务完成 +3</div><div class="sub">联调归档、开箱点验等</div></div><span class="chip ok">+2%</span></div>
+                <div class="item"><div><div class="ttl">阻塞未解除</div><div class="sub">布线复测仍等待空调</div></div><span class="chip risk">-3%</span></div>
+                <div class="item"><div><div class="ttl">工时超计划</div><div class="sub">安装调试累计 +34h</div></div><span class="chip warn">关注</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><div><h2 class="pt">基线与预测</h2><p class="ps">轻量预测完工</p></div></div>
+              <div class="list">
+                <div class="item"><div><div class="ttl">原定终验</div><div class="sub">2026-03-28</div></div><span class="chip mute">基线</span></div>
+                <div class="item"><div><div class="ttl">当前预测终验</div><div class="sub">2026-04-09（+12 天）</div></div><span class="chip warn">漂移</span></div>
+                <div class="item"><div><div class="ttl">恢复路径</div><div class="sub">解除阻塞 + 改派现场 1 人</div></div><span class="chip run">行动</span></div>
+              </div>
+              <div class="actions" style="margin-top:12px;justify-content:flex-start">
+                <button class="btn primary" type="button" data-jump="assign">去改派</button>
+                <a class="btn" href="pm-timesheets.html">核对工时</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer" id="assignDrawer" aria-hidden="true">
+    <div class="drawer-panel" role="dialog">
+      <div class="ph">
+        <div>
+          <div class="eyebrow">Quick assign</div>
+          <h2 class="pt" id="quickTitle">分配任务</h2>
+          <p class="ps">从资源池选择可用人员</p>
+        </div>
+        <button class="btn" type="button" id="closeAssignDrawer">关闭</button>
+      </div>
+      <div class="field">
+        <label>负责人</label>
+        <select id="quickOwner">
+          <option>沈悦（67% · 推荐）</option>
+          <option>陈可（80%）</option>
+          <option>刘振华（90%）</option>
+          <option>周凯（110% · 过载）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>计划人天</label>
+        <input type="number" min="0" step="0.5" value="0.5" />
+      </div>
+      <button class="btn primary" type="button" id="quickSave">确认分配</button>
+      <div class="toast-inline" id="quickToast">已分配，可在「任务分配」页继续调整。</div>
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab[data-tab]');
+    const views = document.querySelectorAll('.view');
+    function showTab(id) {
+      if (!document.getElementById(id)) id = 'overview';
+      tabs.forEach((t) => t.classList.toggle('on', t.dataset.tab === id));
+      views.forEach((v) => v.classList.toggle('on', v.id === id));
+      if (location.hash.replace('#', '') !== id) {
+        history.replaceState(null, '', '#' + id);
+      }
+    }
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => showTab(tab.dataset.tab));
+    });
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => showTab(btn.dataset.jump));
+    });
+    const hash = location.hash.replace('#', '');
+    if (hash) showTab(hash);
+    window.addEventListener('hashchange', () => showTab(location.hash.replace('#', '') || 'overview'));
+
+    let dragTask = null;
+    const cols = document.querySelectorAll('.col');
+    document.querySelectorAll('.task').forEach((task) => {
+      task.addEventListener('dragstart', () => { dragTask = task; task.style.opacity = '0.5'; });
+      task.addEventListener('dragend', () => { task.style.opacity = ''; dragTask = null; refreshCounts(); });
+    });
+    cols.forEach((col) => {
+      col.addEventListener('dragover', (e) => { e.preventDefault(); });
+      col.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (dragTask) col.appendChild(dragTask);
+      });
+    });
+    function refreshCounts() {
+      cols.forEach((col) => {
+        const n = col.querySelectorAll('.task').length;
+        const cnt = col.querySelector('.cnt');
+        if (cnt) cnt.textContent = String(n);
+      });
+    }
+
+    const drawer = document.getElementById('assignDrawer');
+    const quickTitle = document.getElementById('quickTitle');
+    const quickToast = document.getElementById('quickToast');
+    function openAssign(name) {
+      quickTitle.textContent = name;
+      quickToast.style.display = 'none';
+      drawer.classList.add('on');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+    function closeAssign() {
+      drawer.classList.remove('on');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+    document.querySelectorAll('[data-open-assign]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAssign(btn.dataset.openAssign);
+      });
+    });
+    document.getElementById('closeAssignDrawer').addEventListener('click', closeAssign);
+    drawer.addEventListener('click', (e) => { if (e.target === drawer) closeAssign(); });
+    document.getElementById('quickSave').addEventListener('click', () => {
+      quickToast.style.display = 'block';
+    });
+
+    const assignToast = document.getElementById('assignToast');
+    document.querySelectorAll('[data-save-row]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        assignToast.style.display = 'block';
+        btn.textContent = '已保存';
+      });
+    });
+
+    const DEFAULT_PLAN = [
+      { stage: '勘测', tasks: [['现场勘测', '3d', '周凯'], ['勘测报告', '2d', '周凯'], ['风险登记', '1d', '刘振华']] },
+      { stage: '方案确认', tasks: [['详细设计', '5d', '沈悦'], ['方案确认签字', '2d', '刘振华']] },
+      { stage: '采购到货', tasks: [['采购下单', '2d', '陈可'], ['物流跟踪', '5d', '陈可'], ['开箱点验', '2d', '陈可']] },
+      { stage: '安装调试', tasks: [['综合布线', '5d', '周凯'], ['设备安装', '5d', '周凯'], ['联调测试', '5d', '陈可'], ['性能测试', '3d', '周凯']] },
+      { stage: '初验', tasks: [['初验材料清单', '2d', '刘振华'], ['初验会议', '1d', '刘振华'], ['遗留项跟踪', '3d', '陈可']] },
+      { stage: '终验', tasks: [['终验预演', '2d', '待分配'], ['终验签字', '1d', '刘振华'], ['维保移交', '2d', '陈可']] }
+    ];
+
+    let planData = DEFAULT_PLAN.slice();
+    let planMeta = { label: '系统集成 ICT / 系统集成', name: '省政务云二期扩容' };
+
+    try {
+      const raw = localStorage.getItem('launchpm.generatedPlan');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.plan) && parsed.plan.length) {
+          planData = parsed.plan.map((b) => ({
+            stage: b.stage,
+            tasks: (b.tasks || []).map((t) => [t[0], t[1] || '1d', t[2] || '待分配'])
+          }));
+          planMeta = {
+            label: (parsed.industry || '') + ' / ' + (parsed.templateId || ''),
+            name: parsed.name || planMeta.name
+          };
+          document.getElementById('planBanner').innerHTML =
+            '<strong>已从模板生成：</strong>' + (parsed.name || '') +
+            ' · 开始 ' + (parsed.start || '-') + ' · 结束 ' + (parsed.end || '-') +
+            ' · 来源 ' + (parsed.source || '模板');
+        }
+      }
+    } catch (e) {}
+
+    const owners = ['待分配', '刘振华', '陈可', '周凯', '沈悦', '苏敏', '何峰'];
+
+    function renderPlan() {
+      const root = document.getElementById('planWbs');
+      let taskCount = 0;
+      let unassigned = 0;
+      root.innerHTML = planData.map((block, si) => {
+        taskCount += block.tasks.length;
+        const rows = block.tasks.map((task, ti) => {
+          if (task[2] === '待分配') unassigned += 1;
+          return `<div class="wbs-task" data-si="${si}" data-ti="${ti}">
+            <input type="checkbox" aria-label="完成" />
+            <input type="text" value="${task[0].replace(/"/g, '&quot;')}" data-field="name" />
+            <input type="text" value="${task[1]}" data-field="dur" />
+            <select data-field="owner">${owners.map((o) => `<option${o === task[2] ? ' selected' : ''}>${o}</option>`).join('')}</select>
+            <span style="color:var(--ink-3)">${block.stage}</span>
+            <button class="del" type="button" data-del>删除</button>
+          </div>`;
+        }).join('');
+        return `<details class="wbs-stage" open>
+          <summary><span>${String(si + 1).padStart(2, '0')} ${block.stage}</span><span style="color:var(--ink-3);font-weight:600">${block.tasks.length} 任务</span></summary>
+          <div class="tasks">${rows}</div>
+        </details>`;
+      }).join('');
+
+      document.getElementById('sumStages').textContent = String(planData.length);
+      document.getElementById('sumTasks').textContent = String(taskCount);
+      document.getElementById('sumUnassigned').textContent = unassigned + ' 项';
+      document.getElementById('planMeta').textContent = planMeta.label + ' · ' + planData.length + ' 阶段 · ' + taskCount + ' 任务';
+
+      root.querySelectorAll('.wbs-task').forEach((row) => {
+        const si = Number(row.dataset.si);
+        const ti = Number(row.dataset.ti);
+        row.querySelectorAll('[data-field]').forEach((el) => {
+          el.addEventListener('change', () => {
+            const field = el.dataset.field;
+            if (field === 'name') planData[si].tasks[ti][0] = el.value;
+            if (field === 'dur') planData[si].tasks[ti][1] = el.value;
+            if (field === 'owner') {
+              planData[si].tasks[ti][2] = el.value;
+              renderPlan();
+            }
+          });
+        });
+        const del = row.querySelector('[data-del]');
+        if (del) {
+          del.addEventListener('click', () => {
+            planData[si].tasks.splice(ti, 1);
+            renderPlan();
+          });
+        }
+      });
+    }
+
+    document.getElementById('addPlanTask').addEventListener('click', () => {
+      if (!planData.length) return;
+      planData[planData.length - 1].tasks.push(['新任务', '1d', '待分配']);
+      renderPlan();
+    });
+    document.getElementById('savePlan').addEventListener('click', () => {
+      try {
+        localStorage.setItem('launchpm.projectPlan', JSON.stringify(planData));
+      } catch (e) {}
+      document.getElementById('planToast').style.display = 'block';
+    });
+    renderPlan();
+  </script>
+</body>
+</html>

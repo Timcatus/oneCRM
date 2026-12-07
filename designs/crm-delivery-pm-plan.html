@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CRM 项目管理模块规划</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #1c1a16;
+      --muted: #5c574e;
+      --line: #d9d3c7;
+      --panel: #fffdf8;
+      --accent: #0b6e99;
+      --accent-soft: #e5f3f8;
+      --ok: #1f6b3a;
+      --warn: #8a5a10;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #e8f4f8 0%, transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, #f0ebe1 0%, transparent 50%),
+        var(--bg);
+      line-height: 1.55;
+    }
+    .page { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+    .eyebrow { color: var(--accent); font-size: 13px; letter-spacing: .04em; font-weight: 600; }
+    h1 { margin: 6px 0 8px; font-size: 28px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 20px; max-width: 52em; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .panel { display: none; }
+    .panel.on { display: block; }
+    h2 { font-size: 18px; margin: 22px 0 10px; }
+    h3 { font-size: 15px; margin: 0 0 8px; }
+    .callout {
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 0 0 14px;
+    }
+    .callout.warn { background: #f8efe0; }
+    .callout.ok { background: #e8f4ec; }
+    .callout strong { display: block; margin-bottom: 4px; }
+    .grid { display: grid; gap: 12px; }
+    .g3 { grid-template-columns: repeat(3, 1fr); }
+    .g2 { grid-template-columns: repeat(2, 1fr); }
+    .g4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 860px) {
+      .g3, .g2, .g4 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .card .t { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .card ul { margin: 0; padding-left: 18px; }
+    .card li { margin: 4px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { background: #f0ebe3; font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+    .pill.on { background: var(--accent-soft); border-color: #9ec9db; color: var(--accent); }
+    .stat { text-align: left; }
+    .stat .v { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat .l { font-size: 12px; color: var(--muted); }
+    .foot { margin-top: 24px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="eyebrow">oneCRM · 签约后交付 · 产品规划建议</div>
+    <h1>CRM 项目管理模块规划</h1>
+    <p class="lead">定位为「合同驱动的交付经营」而非通用项目管理工具：承接 LTC 中签约→交付→验收→回款，覆盖高科技、系统集成、制造、服务四类场景。</p>
+
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="定位">定位</button>
+      <button class="tab" data-tab="对象模型">对象模型</button>
+      <button class="tab" data-tab="行业适配">行业适配</button>
+      <button class="tab" data-tab="流程闭环">流程闭环</button>
+      <button class="tab" data-tab="分期路线">分期路线</button>
+      <button class="tab" data-tab="指标看板">指标看板</button>
+    </div>
+
+    <section class="panel on" id="定位">
+      <div class="callout"><strong>一句话定位</strong>在 CRM 内把「已签约合同」变成可经营的「交付项目」：进度可管、里程碑可验收、变更可计价、回款可驱动、售后可交接。</div>
+      <div class="grid g3">
+        <div class="card"><div class="t">做什么</div><ul><li>合同转项目、阶段/里程碑、交付物与验收</li><li>变更与风险、项目团队与协作</li><li>产值/回款联动、交接到服务工单</li></ul></div>
+        <div class="card"><div class="t">不做什么（首期）</div><ul><li>不替代 Jira/MS Project 细粒度排程</li><li>不做完整 ERP 成本核算与 BOM</li><li>不做复杂资源平衡与多项目优化算法</li></ul></div>
+        <div class="card"><div class="t">相对独立 PM 的差异</div><ul><li>强绑定客户/商机/合同/回款</li><li>里程碑=商务检查点，而非仅任务节点</li><li>交付数据回流销售与经营看板</li></ul></div>
+      </div>
+      <h2>在 LTC 中的位置</h2>
+      <table>
+        <thead><tr><th>阶段</th><th>主对象</th><th>本模块职责</th><th>关键输出</th></tr></thead>
+        <tbody>
+          <tr><td>04 签约中标</td><td>合同/订单</td><td>自动/半自动生成交付项目</td><td>项目草案、付款计划映射</td></tr>
+          <tr><td>05 项目交付</td><td>项目/里程碑</td><td>进度、变更、风险、交付物</td><td>健康度、产值进度</td></tr>
+          <tr><td>06 验收回款</td><td>验收单/回款计划</td><td>里程碑验收触发开票回款</td><td>应收、逾期预警</td></tr>
+          <tr><td>售后服务</td><td>服务工单/SLA</td><td>项目关闭移交资产与维保</td><td>服务资产、保修起算</td></tr>
+        </tbody>
+      </table>
+      <h2>设计约束</h2>
+      <div class="grid g2">
+        <div class="card"><h3>产品原则</h3><ul><li>合同是源头：范围、金额、付款条款驱动项目基线</li><li>里程碑商业化：关键里程碑可关联开票/回款条件</li><li>模板行业化：同一内核，四套默认阶段模板</li><li>轻任务重经营：任务够用即可，经营字段必须硬</li></ul></div>
+        <div class="card"><h3>组织角色</h3><ul><li>项目经理 / 交付经理：日常推进与健康度</li><li>销售负责人：客户承诺、变更商务确认</li><li>财务/商务：开票回款、毛利偏差</li><li>服务经理：验收后移交与续约线索</li></ul></div>
+      </div>
+    </section>
+
+    <section class="panel" id="对象模型">
+      <h2>核心对象（建议）</h2>
+      <table>
+        <thead><tr><th>对象</th><th>优先级</th><th>关键字段</th><th>与上下游关系</th></tr></thead>
+        <tbody>
+          <tr><td>交付项目 Project</td><td>P0</td><td>客户、合同、类型、阶段、计划/实际周期、合同额、预算毛利、健康度、负责人</td><td>1:1 或 1:N 合同</td></tr>
+          <tr><td>阶段 Stage</td><td>P0</td><td>顺序、准入/准出条件、计划完成、状态</td><td>项目子对象；来自行业模板</td></tr>
+          <tr><td>里程碑 Milestone</td><td>P0</td><td>验收标准、计划/实际日期、关联付款节点、验收状态</td><td>驱动开票 / 回款计划</td></tr>
+          <tr><td>任务 Task</td><td>P0</td><td>负责人、截止日期、状态、所属阶段</td><td>轻量协作</td></tr>
+          <tr><td>交付物 Deliverable</td><td>P1</td><td>类型、版本、附件、客户确认状态</td><td>挂里程碑；形成验收包</td></tr>
+          <tr><td>变更单 Change</td><td>P1</td><td>范围/工期/费用影响、审批、商务确认</td><td>批准后回写合同增补</td></tr>
+          <tr><td>风险/问题 RiskIssue</td><td>P1</td><td>等级、影响、缓解措施、责任人、到期</td><td>计入健康度</td></tr>
+          <tr><td>验收记录 Acceptance</td><td>P1</td><td>验收类型、结论、确认、遗留项</td><td>触发保修与服务移交</td></tr>
+          <tr><td>项目成本快照 Cost</td><td>P2</td><td>预算、已发生、预估完工、毛利偏差</td><td>可对接财务/工时</td></tr>
+        </tbody>
+      </table>
+      <h2>主数据关系</h2>
+      <div class="card">
+        <p><strong>客户 → 商机 → 合同/订单 → 交付项目 → 阶段/里程碑/任务</strong></p>
+        <p>里程碑 → 验收记录 → 开票/回款计划；变更单 → 合同增补；项目关闭 → 服务资产/工单</p>
+        <p>建议「合同付款条款」与「项目里程碑」建立可配置映射。</p>
+      </div>
+      <h2>项目类型枚举</h2>
+      <div class="pills">
+        <span class="pill on">实施交付</span><span class="pill on">系统集成</span><span class="pill">定制开发</span>
+        <span class="pill">设备供货+安装</span><span class="pill">运维/驻场</span><span class="pill">咨询/培训</span><span class="pill">混合型</span>
+      </div>
+    </section>
+
+    <section class="panel" id="行业适配">
+      <div class="callout warn"><strong>适配策略</strong>共用一套对象与引擎；用「项目模板 + 字段集 + 阶段准入规则」做行业差异，避免四套独立模块。</div>
+      <table>
+        <thead><tr><th>行业</th><th>典型阶段模板</th><th>关键管控点</th><th>CRM 特有价值</th></tr></thead>
+        <tbody>
+          <tr><td>高科技 / 软件实施</td><td>启动→蓝图→配置开发→UAT→上线→稳定运行</td><td>范围蔓延、UAT、上线窗口</td><td>里程碑验收驱动实施费回款</td></tr>
+          <tr><td>系统集成 (ICT)</td><td>勘测→方案确认→采购到货→安装调试→初验→终验</td><td>齐套、现场签证、分包</td><td>到货节点与产值、回款对齐</td></tr>
+          <tr><td>制造业</td><td>设计确认→排产→发货→安装→调试→验收→质保</td><td>交期、安装窗口、质保起算</td><td>交期违约风险提前暴露</td></tr>
+          <tr><td>服务业</td><td>SOW确认→排期→执行→阶段汇报→验收/续约</td><td>工时消耗、SLA</td><td>消耗进度与续约线索回销售</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="流程闭环">
+      <h2>主流程</h2>
+      <table>
+        <thead><tr><th>步骤</th><th>系统动作</th><th>人工确认</th><th>成功标准</th></tr></thead>
+        <tbody>
+          <tr><td>1. 合同生效</td><td>按模板生成项目+阶段+里程碑草案</td><td>交付经理确认基线</td><td>项目状态=执行中</td></tr>
+          <tr><td>2. 基线锁定</td><td>写入计划工期/预算/付款映射</td><td>销售+交付双签（可选）</td><td>变更前有可对比基线</td></tr>
+          <tr><td>3. 周度推进</td><td>任务更新、风险登记、健康度重算</td><td>项目例会纪要</td><td>红黄灯可解释</td></tr>
+          <tr><td>4. 里程碑验收</td><td>生成验收包/验收单</td><td>客户确认</td><td>触发开票条件满足</td></tr>
+          <tr><td>5. 变更管理</td><td>工期/费用影响试算</td><td>商务审批</td><td>合同与付款计划同步</td></tr>
+          <tr><td>6. 项目关闭</td><td>清单检查</td><td>关闭评审</td><td>生成服务资产并转售后</td></tr>
+        </tbody>
+      </table>
+      <h2>关键自动化</h2>
+      <div class="grid g2">
+        <div class="card"><h3>事件驱动</h3><ul><li>合同审批通过 → 创建项目草稿</li><li>里程碑验收通过 → 更新回款计划可开票</li><li>变更批准 → 刷新合同额/毛利预测</li><li>项目关闭 → 创建服务资产 / 首张巡检工单</li></ul></div>
+        <div class="card"><h3>预警规则</h3><ul><li>里程碑逾期 N 天未验收</li><li>实际进度落后计划进度阈值%</li><li>变更累计金额超合同额 X%</li><li>应收逾期且交付已验收</li></ul></div>
+      </div>
+    </section>
+
+    <section class="panel" id="分期路线">
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="card stat"><div class="v">P0</div><div class="l">经营闭环最小集</div></div>
+        <div class="card stat"><div class="v">P1</div><div class="l">变更验收与文档</div></div>
+        <div class="card stat"><div class="v">P2</div><div class="l">成本资源与门户</div></div>
+        <div class="card stat"><div class="v">P3</div><div class="l">组合经营与智能</div></div>
+      </div>
+      <table>
+        <thead><tr><th>阶段</th><th>范围</th><th>业务价值</th><th>依赖/风险</th></tr></thead>
+        <tbody>
+          <tr><td>P0</td><td>项目/阶段/里程碑/任务、合同转项目、健康度、回款只读关联</td><td>交付在管、进度可见</td><td>付款条款结构化；先覆盖 1–2 行业模板</td></tr>
+          <tr><td>P1</td><td>变更、风险、交付物、验收、验收驱动可开票</td><td>范围可控、回款可加速</td><td>客户确认方式；财务开票接口</td></tr>
+          <tr><td>P2</td><td>工时/成本快照、资源粗视图、客户门户</td><td>毛利可控、协同降本</td><td>财务口径；门户权限</td></tr>
+          <tr><td>P3</td><td>组合看板、预测完工、AI 风险提示</td><td>经营决策与规模化复制</td><td>数据质量</td></tr>
+        </tbody>
+      </table>
+      <div class="callout ok" style="margin-top:14px"><strong>实施顺序</strong>先打通「合同→项目→里程碑→回款可见」，再补变更与验收，最后才做成本与资源。</div>
+    </section>
+
+    <section class="panel" id="指标看板">
+      <h2>经营指标</h2>
+      <table>
+        <thead><tr><th>指标</th><th>口径建议</th><th>层级</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>在施项目合同额</td><td>执行中项目合同额/余额</td><td>公司/业务线</td><td>在手业务</td></tr>
+          <tr><td>交付准时率</td><td>按期里程碑 / 到期里程碑</td><td>公司/项目</td><td>履约能力</td></tr>
+          <tr><td>里程碑逾期数</td><td>超期未验收</td><td>项目经理</td><td>日常盯梢</td></tr>
+          <tr><td>变更率</td><td>变更金额 / 原合同额</td><td>项目/业务线</td><td>范围失控预警</td></tr>
+          <tr><td>验收驱动回款率</td><td>已验收可开票中已回款占比</td><td>财务/经营</td><td>现金转化</td></tr>
+          <tr><td>预测毛利偏差</td><td>当前预测毛利 - 签约毛利</td><td>经营</td><td>盈利风险</td></tr>
+          <tr><td>健康度分布</td><td>红/黄/绿项目数与金额</td><td>管理层</td><td>值班室主视图</td></tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top:14px"><strong>与现有设计稿衔接</strong>可承接 designs 中 ICT LTC 看板的「项目交付 / 验收回款 / 健康度 / 红灯项目」：本模块提供明细真相源，BI 做汇总。</div>
+    </section>
+
+    <p class="foot">原则：里程碑对齐商务付款节点；变更必留痕且回写合同/回款计划；健康度优先暴露拖期、超支、范围蔓延。</p>
+  </div>
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.panel');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('on'));
+        panels.forEach((p) => p.classList.remove('on'));
+        tab.classList.add('on');
+        document.getElementById(tab.dataset.tab).classList.add('on');
+      });
+    });
+  </script>
+</body>
+</html>
