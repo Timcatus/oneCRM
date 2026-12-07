@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>行业模板 · Launch PM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f1c2e; --ink-2: #3a4b61; --ink-3: #6a7b90;
+      --line: rgba(15, 28, 46, 0.08); --line-2: rgba(15, 28, 46, 0.13);
+      --panel: rgba(255, 255, 255, 0.82); --accent: #0b6e99; --accent-2: #1487b8;
+      --teal: #1a9b7a; --amber: #c27b16; --rose: #c24a5a; --indigo: #3d5a99;
+      --bg1: #eef3f7; --bg2: #f5f8fa; --shadow: 0 12px 28px rgba(15, 28, 46, 0.06);
+      --r: 14px; --font: "IBM Plex Sans", "Noto Sans SC", sans-serif; --side: 220px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); color: var(--ink); min-height: 100vh;
+      background:
+        radial-gradient(1000px 460px at 0% -8%, rgba(11, 110, 153, 0.14), transparent 55%),
+        radial-gradient(780px 380px at 100% 0%, rgba(26, 155, 122, 0.08), transparent 50%),
+        linear-gradient(168deg, var(--bg2), var(--bg1));
+      background-attachment: fixed; -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: grid; grid-template-columns: var(--side) 1fr; min-height: 100vh; }
+    .nav {
+      border-right: 1px solid var(--line-2); background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(12px); padding: 18px 14px; position: sticky; top: 0; height: 100vh;
+    }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; padding: 0 8px; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 0 8px 18px; }
+    .nav-group { font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; margin: 16px 8px 8px; }
+    .nav a { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .nav a.on, .nav a:hover { background: rgba(11,110,153,0.1); color: var(--accent); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+    .main { padding: 18px 22px 40px; min-width: 0; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    h1 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -0.03em; }
+    .sub { margin-top: 6px; font-size: 13px; color: var(--ink-3); font-weight: 500; max-width: 52em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--line-2); background: var(--panel); font: inherit; font-size: 13px; font-weight: 600;
+      color: var(--ink); cursor: pointer; padding: 8px 13px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .panel { background: var(--panel); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.7); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip-btn {
+      border: 1px solid var(--line-2); background: rgba(255,255,255,0.7); font: inherit; font-size: 12px; font-weight: 700;
+      color: var(--ink-2); padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .chip-btn.on { background: rgba(11,110,153,0.12); color: var(--accent); border-color: rgba(11,110,153,0.25); }
+    .layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+    .cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .tpl {
+      text-align: left; border: 1px solid var(--line); background: rgba(255,255,255,0.75);
+      border-radius: 14px; padding: 14px 16px; cursor: pointer; font: inherit; color: inherit;
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+    }
+    .tpl:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .tpl.on { border-color: rgba(11,110,153,0.45); outline: 1px solid rgba(11,110,153,0.2); background: linear-gradient(180deg, rgba(11,110,153,0.06), rgba(255,255,255,0.9)); }
+    .tpl .row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .tpl h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .tpl p { font-size: 12px; color: var(--ink-3); font-weight: 500; line-height: 1.45; }
+    .tag { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: rgba(11,110,153,0.1); color: var(--accent); white-space: nowrap; }
+    .tag.teal { background: rgba(26,155,122,0.12); color: var(--teal); }
+    .tag.ind { background: rgba(61,90,153,0.12); color: var(--indigo); }
+    .tag.amb { background: rgba(194,123,22,0.12); color: var(--amber); }
+    .meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+    .ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .pt { font-size: 15px; font-weight: 700; }
+    .ps { margin-top: 3px; font-size: 12px; color: var(--ink-3); font-weight: 500; }
+    .stages { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .stage {
+      display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: start;
+      padding: 10px 12px; border-radius: 10px; background: rgba(15,28,46,0.03); border: 1px solid var(--line);
+    }
+    .stage .n { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .stage .name { font-size: 13px; font-weight: 700; }
+    .stage .desc { margin-top: 3px; font-size: 12px; color: var(--ink-3); font-weight: 500; }
+    .stage .dur { font-size: 12px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+    .task-preview { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+    .task-preview .t {
+      font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 8px;
+      background: #f8fafb; border: 1px solid var(--line); color: var(--ink-2);
+    }
+    .empty { font-size: 13px; color: var(--ink-3); font-weight: 500; padding: 20px 0; }
+    .types { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .type-btn {
+      border: 1px solid var(--line-2); background: #fff; border-radius: 10px;
+      padding: 8px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink-2);
+    }
+    .type-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; }
+      .nav { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line-2); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav" aria-label="主导航">
+      <div class="brand">Launch PM</div>
+      <div class="brand-sub">成交后交付工作台</div>
+      <div class="nav-group">工作区</div>
+      <a href="pm-portfolio.html"><span class="dot"></span>组合</a>
+      <a href="pm-portfolio.html"><span class="dot"></span>项目</a>
+      <a href="pm-resources.html"><span class="dot"></span>资源池</a>
+      <a href="pm-timesheets.html"><span class="dot"></span>工时</a>
+      <a href="pm-project-workspace.html"><span class="dot"></span>我的工作</a>
+      <div class="nav-group">配置</div>
+      <a class="on" href="pm-templates.html"><span class="dot"></span>行业模板</a>
+      <a href="pm-plan-wizard.html"><span class="dot"></span>生成计划</a>
+      <a href="pm-general-product-plan.html"><span class="dot"></span>产品规划</a>
+    </aside>
+
+    <main class="main">
+      <div class="top">
+        <div>
+          <div class="eyebrow">Industry templates</div>
+          <h1>行业与项目类型模板</h1>
+          <p class="sub">浏览各行业默认阶段、里程碑与任务包。选择行业与项目类型后，可一键生成可编辑的项目任务计划。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="pm-plan-wizard.html">打开生成向导</a>
+          <a class="btn primary" href="pm-plan-wizard.html" id="useTpl">使用此模板生成计划</a>
+        </div>
+      </div>
+
+      <div class="filters" role="group" aria-label="行业筛选">
+        <button class="chip-btn on" type="button" data-ind="all">全部行业</button>
+        <button class="chip-btn" type="button" data-ind="software">高科技 / 软件</button>
+        <button class="chip-btn" type="button" data-ind="ict">系统集成 ICT</button>
+        <button class="chip-btn" type="button" data-ind="mfg">制造交付</button>
+        <button class="chip-btn" type="button" data-ind="svc">专业服务</button>
+      </div>
+
+      <div class="layout">
+        <div class="cards" id="tplList"></div>
+        <div class="panel" id="preview">
+          <div class="ph">
+            <div>
+              <h2 class="pt" id="pvTitle">选择左侧模板</h2>
+              <p class="ps" id="pvSub">预览阶段结构与默认任务包</p>
+            </div>
+          </div>
+          <div class="types" id="typeRow"></div>
+          <div class="stages" id="pvStages"></div>
+          <div class="ph" style="margin-top:4px"><div><h3 class="pt" style="font-size:14px">默认任务包预览</h3><p class="ps">生成后可在任务计划中增删改</p></div></div>
+          <div class="task-preview" id="pvTasks"></div>
+          <div class="actions" style="margin-top:14px">
+            <a class="btn primary" id="pvGenerate" href="pm-plan-wizard.html">一键生成项目计划</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const TEMPLATES = [
+      {
+        id: 'sw-impl', industry: 'software', industryLabel: '高科技 / 软件',
+        name: '软件实施交付', type: '实施交付',
+        tagClass: 'tag',
+        blurb: '适用于 SaaS/套件实施：蓝图、配置开发、UAT 到上线稳定。',
+        duration: '12–20 周', tasks: 28, milestones: 6,
+        stages: [
+          { n: '01', name: '启动', desc: '项目章程、干系人、环境准备', dur: '1 周' },
+          { n: '02', name: '蓝图', desc: '需求确认、方案蓝图评审', dur: '2–3 周' },
+          { n: '03', name: '配置开发', desc: '配置、二次开发、单元验证', dur: '4–6 周' },
+          { n: '04', name: 'UAT', desc: '用户验收、缺陷闭环', dur: '2–3 周' },
+          { n: '05', name: '上线', desc: '切换窗口、数据迁移、培训', dur: '1–2 周' },
+          { n: '06', name: '稳定运行', desc: '超护航、问题清单关闭', dur: '2–4 周' }
+        ],
+        taskPack: ['项目启动会', '蓝图评审纪要', '配置清单基线', 'UAT 用例编写', '上线检查表', '超护航日报']
+      },
+      {
+        id: 'sw-custom', industry: 'software', industryLabel: '高科技 / 软件',
+        name: '定制开发', type: '定制开发',
+        tagClass: 'tag teal',
+        blurb: '偏研发交付：迭代冲刺、联调、验收与发布。',
+        duration: '8–16 周', tasks: 24, milestones: 5,
+        stages: [
+          { n: '01', name: '需求澄清', desc: '范围边界、验收标准', dur: '1 周' },
+          { n: '02', name: '设计', desc: '架构/接口设计评审', dur: '1–2 周' },
+          { n: '03', name: '迭代开发', desc: 'Sprint 交付与演示', dur: '4–8 周' },
+          { n: '04', name: '联调验收', desc: '集成测试与客户验收', dur: '2 周' },
+          { n: '05', name: '发布移交', desc: '发布、文档与维保交接', dur: '1 周' }
+        ],
+        taskPack: ['需求规格确认', '接口契约评审', 'Sprint 计划会', '演示验收记录', '发布清单']
+      },
+      {
+        id: 'ict-si', industry: 'ict', industryLabel: '系统集成 ICT',
+        name: '系统集成交付', type: '系统集成',
+        tagClass: 'tag ind',
+        blurb: '勘测到终验全链路，强调齐套、现场与初终验节点。',
+        duration: '16–28 周', tasks: 36, milestones: 6,
+        stages: [
+          { n: '01', name: '勘测', desc: '现场勘测与风险记录', dur: '1–2 周' },
+          { n: '02', name: '方案确认', desc: '详细设计与客户签字', dur: '2 周' },
+          { n: '03', name: '采购到货', desc: '下单、物流、开箱点验', dur: '3–6 周' },
+          { n: '04', name: '安装调试', desc: '安装、联调、性能测试', dur: '4–8 周' },
+          { n: '05', name: '初验', desc: '初验包与遗留项', dur: '1–2 周' },
+          { n: '06', name: '终验', desc: '终验、移交与维保起算', dur: '1–2 周' }
+        ],
+        taskPack: ['现场勘测报告', '方案确认签字', '开箱点验', '布线复测', '初验材料清单', '终验预演']
+      },
+      {
+        id: 'ict-supply', industry: 'ict', industryLabel: '系统集成 ICT',
+        name: '设备供货+安装', type: '设备供货+安装',
+        tagClass: 'tag ind',
+        blurb: '供货主导，安装窗口与到货齐套是关键路径。',
+        duration: '8–14 周', tasks: 18, milestones: 5,
+        stages: [
+          { n: '01', name: '需求确认', desc: 'BOM 与到货地址确认', dur: '1 周' },
+          { n: '02', name: '采购', desc: '下单与交期跟踪', dur: '2–4 周' },
+          { n: '03', name: '到货点验', desc: '仓储/现场点验', dur: '1 周' },
+          { n: '04', name: '安装', desc: '现场安装与通电', dur: '2–4 周' },
+          { n: '05', name: '验收', desc: '安装验收与移交', dur: '1 周' }
+        ],
+        taskPack: ['BOM 锁定', '交期跟踪表', '到货签收', '安装窗口预约', '安装验收单']
+      },
+      {
+        id: 'mfg-equip', industry: 'mfg', industryLabel: '制造交付',
+        name: '设备制造交付', type: '设备供货+安装',
+        tagClass: 'tag amb',
+        blurb: '设计确认、排产、发货、安装调试到质保起算。',
+        duration: '12–24 周', tasks: 30, milestones: 7,
+        stages: [
+          { n: '01', name: '设计确认', desc: '图纸/技术协议确认', dur: '2 周' },
+          { n: '02', name: '排产', desc: '生产计划与齐套', dur: '2–4 周' },
+          { n: '03', name: '发货', desc: '包装、物流、到货', dur: '1–2 周' },
+          { n: '04', name: '安装', desc: '现场安装窗口', dur: '2–3 周' },
+          { n: '05', name: '调试', desc: '联调与试运行', dur: '2–3 周' },
+          { n: '06', name: '验收', desc: '客户验收', dur: '1 周' },
+          { n: '07', name: '质保', desc: '质保起算与培训', dur: '1 周' }
+        ],
+        taskPack: ['技术协议双签', '排产计划发布', '发货清单', '安装窗口确认', '试运行记录', '验收证书']
+      },
+      {
+        id: 'svc-consult', industry: 'svc', industryLabel: '专业服务',
+        name: '咨询/培训项目', type: '咨询/培训',
+        tagClass: 'tag teal',
+        blurb: 'SOW 驱动的阶段汇报与交付物验收，适合顾问驻场。',
+        duration: '4–12 周', tasks: 16, milestones: 5,
+        stages: [
+          { n: '01', name: 'SOW 确认', desc: '范围、工时包、成果物', dur: '3–5 天' },
+          { n: '02', name: '排期', desc: '顾问排期与客户窗口', dur: '3–5 天' },
+          { n: '03', name: '执行', desc: '调研/工作坊/培训交付', dur: '2–8 周' },
+          { n: '04', name: '阶段汇报', desc: '中期成果评审', dur: '按阶段' },
+          { n: '05', name: '验收', desc: '最终报告与续约线索', dur: '1 周' }
+        ],
+        taskPack: ['SOW 签字', '访谈清单', '工作坊材料', '阶段汇报 PPT', '最终报告验收']
+      },
+      {
+        id: 'svc-onsite', industry: 'svc', industryLabel: '专业服务',
+        name: '运维/驻场', type: '运维/驻场',
+        tagClass: 'tag',
+        blurb: '按月/季度 SLA 执行，强调排班、工单与阶段汇报。',
+        duration: '按合同周期', tasks: 14, milestones: 4,
+        stages: [
+          { n: '01', name: '交接启动', desc: '资产、账号、SLA 对齐', dur: '1 周' },
+          { n: '02', name: '例行运维', desc: '巡检、值班、变更窗口', dur: '持续' },
+          { n: '03', name: '月度汇报', desc: '可用性与事件复盘', dur: '每月' },
+          { n: '04', name: '续约/关闭', desc: '续约评估或项目关闭', dur: '1 周' }
+        ],
+        taskPack: ['交接检查表', '值班排班', '月度运维报告', '重大变更评审', '续约建议书']
+      }
+    ];
+
+    let selectedId = 'ict-si';
+    let industryFilter = 'all';
+
+    const listEl = document.getElementById('tplList');
+    const typeRow = document.getElementById('typeRow');
+
+    function selected() {
+      return TEMPLATES.find((t) => t.id === selectedId) || TEMPLATES[0];
+    }
+
+    function renderList() {
+      listEl.innerHTML = '';
+      TEMPLATES.filter((t) => industryFilter === 'all' || t.industry === industryFilter).forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tpl' + (t.id === selectedId ? ' on' : '');
+        btn.dataset.id = t.id;
+        btn.innerHTML = `
+          <div class="row">
+            <div>
+              <h3>${t.name}</h3>
+              <p>${t.blurb}</p>
+              <div class="meta"><span>${t.industryLabel}</span><span>${t.duration}</span><span>${t.milestones} 里程碑 · ${t.tasks} 任务</span></div>
+            </div>
+            <span class="${t.tagClass}">${t.type}</span>
+          </div>`;
+        btn.addEventListener('click', () => { selectedId = t.id; renderAll(); });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function renderPreview() {
+      const t = selected();
+      document.getElementById('pvTitle').textContent = t.name;
+      document.getElementById('pvSub').textContent = `${t.industryLabel} · ${t.type} · 建议周期 ${t.duration}`;
+
+      const typesInIndustry = [...new Set(TEMPLATES.filter((x) => x.industry === t.industry).map((x) => x.type))];
+      typeRow.innerHTML = typesInIndustry.map((type) => {
+        const match = TEMPLATES.find((x) => x.industry === t.industry && x.type === type);
+        const on = type === t.type ? ' on' : '';
+        return `<button class="type-btn${on}" type="button" data-jump="${match.id}">${type}</button>`;
+      }).join('');
+      typeRow.querySelectorAll('.type-btn').forEach((b) => {
+        b.addEventListener('click', () => { selectedId = b.dataset.jump; renderAll(); });
+      });
+
+      document.getElementById('pvStages').innerHTML = t.stages.map((s) => `
+        <div class="stage">
+          <div class="n">${s.n}</div>
+          <div><div class="name">${s.name}</div><div class="desc">${s.desc}</div></div>
+          <div class="dur">${s.dur}</div>
+        </div>`).join('');
+
+      document.getElementById('pvTasks').innerHTML = t.taskPack.map((name) => `<div class="t">• ${name}</div>`).join('');
+
+      const q = `?tpl=${encodeURIComponent(t.id)}`;
+      document.getElementById('pvGenerate').href = 'pm-plan-wizard.html' + q;
+      document.getElementById('useTpl').href = 'pm-plan-wizard.html' + q;
+    }
+
+    function renderAll() { renderList(); renderPreview(); }
+
+    document.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip-btn').forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        industryFilter = btn.dataset.ind;
+        const stillVisible = TEMPLATES.some((t) => t.id === selectedId && (industryFilter === 'all' || t.industry === industryFilter));
+        if (!stillVisible) {
+          const first = TEMPLATES.find((t) => industryFilter === 'all' || t.industry === industryFilter);
+          if (first) selectedId = first.id;
+        }
+        renderAll();
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

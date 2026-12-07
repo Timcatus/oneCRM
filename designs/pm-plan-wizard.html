@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生成项目计划 · Launch PM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f1c2e; --ink-2: #3a4b61; --ink-3: #6a7b90;
+      --line: rgba(15, 28, 46, 0.08); --line-2: rgba(15, 28, 46, 0.13);
+      --panel: rgba(255, 255, 255, 0.82); --accent: #0b6e99; --accent-2: #1487b8;
+      --teal: #1a9b7a; --amber: #c27b16; --indigo: #3d5a99;
+      --bg1: #eef3f7; --bg2: #f5f8fa; --shadow: 0 12px 28px rgba(15, 28, 46, 0.06);
+      --r: 14px; --font: "IBM Plex Sans", "Noto Sans SC", sans-serif; --side: 220px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); color: var(--ink); min-height: 100vh;
+      background:
+        radial-gradient(1000px 460px at 0% -8%, rgba(11, 110, 153, 0.14), transparent 55%),
+        radial-gradient(780px 380px at 100% 0%, rgba(26, 155, 122, 0.08), transparent 50%),
+        linear-gradient(168deg, var(--bg2), var(--bg1));
+      background-attachment: fixed; -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: grid; grid-template-columns: var(--side) 1fr; min-height: 100vh; }
+    .nav {
+      border-right: 1px solid var(--line-2); background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(12px); padding: 18px 14px; position: sticky; top: 0; height: 100vh;
+    }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; padding: 0 8px; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 0 8px 18px; }
+    .nav-group { font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; margin: 16px 8px 8px; }
+    .nav a { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .nav a.on, .nav a:hover { background: rgba(11,110,153,0.1); color: var(--accent); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+    .main { padding: 18px 22px 40px; min-width: 0; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    h1 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -0.03em; }
+    .sub { margin-top: 6px; font-size: 13px; color: var(--ink-3); font-weight: 500; max-width: 52em; }
+    .btn {
+      border: 1px solid var(--line-2); background: var(--panel); font: inherit; font-size: 13px; font-weight: 600;
+      color: var(--ink); cursor: pointer; padding: 8px 13px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .panel { background: var(--panel); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.7); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; }
+    .steps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .step {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.7); border: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--ink-3);
+    }
+    .step.on { background: rgba(11,110,153,0.12); color: var(--accent); border-color: rgba(11,110,153,0.25); }
+    .step.done { color: var(--teal); border-color: rgba(26,155,122,0.3); }
+    .step i {
+      width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(15,28,46,0.06); font-size: 11px;
+    }
+    .step.on i { background: var(--accent); color: #fff; }
+    .step.done i { background: var(--teal); color: #fff; }
+    .view { display: none; } .view.on { display: block; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-3); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px;
+      font: inherit; font-size: 13px; background: #f8fafb;
+    }
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice {
+      border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px;
+      text-align: left; cursor: pointer; font: inherit; color: inherit;
+    }
+    .choice.on { border-color: rgba(11,110,153,0.45); background: rgba(11,110,153,0.06); }
+    .choice .t { font-size: 13px; font-weight: 700; }
+    .choice .s { margin-top: 4px; font-size: 12px; color: var(--ink-3); font-weight: 500; }
+    .ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .pt { font-size: 15px; font-weight: 700; }
+    .ps { margin-top: 3px; font-size: 12px; color: var(--ink-3); font-weight: 500; }
+    .wbs { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow: auto; }
+    .wbs-stage {
+      border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden;
+    }
+    .wbs-stage summary {
+      list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between;
+      gap: 10px; align-items: center; font-size: 13px; font-weight: 700; background: rgba(15,28,46,0.02);
+    }
+    .wbs-stage summary::-webkit-details-marker { display: none; }
+    .wbs-stage .tasks { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .wbs-task {
+      display: grid; grid-template-columns: 1fr 90px 90px; gap: 8px; align-items: center;
+      padding: 8px 10px; border-radius: 8px; background: #f8fafb; border: 1px solid var(--line); font-size: 12px; font-weight: 600;
+    }
+    .chip { display: inline-flex; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; color: var(--accent); background: rgba(11,110,153,0.1); }
+    .footer-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    .success {
+      display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(26,155,122,0.1); border: 1px solid rgba(26,155,122,0.22);
+      font-size: 13px; font-weight: 600; color: var(--ink-2);
+    }
+    .success.on { display: block; }
+    .success strong { color: var(--teal); }
+    @media (max-width: 900px) {
+      .grid, .choice-grid { grid-template-columns: 1fr; }
+      .wbs-task { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; }
+      .nav { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line-2); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav" aria-label="主导航">
+      <div class="brand">Launch PM</div>
+      <div class="brand-sub">成交后交付工作台</div>
+      <div class="nav-group">工作区</div>
+      <a href="pm-portfolio.html"><span class="dot"></span>组合</a>
+      <a href="pm-portfolio.html"><span class="dot"></span>项目</a>
+      <a href="pm-resources.html"><span class="dot"></span>资源池</a>
+      <a href="pm-timesheets.html"><span class="dot"></span>工时</a>
+      <a href="pm-project-workspace.html"><span class="dot"></span>我的工作</a>
+      <div class="nav-group">配置</div>
+      <a href="pm-templates.html"><span class="dot"></span>行业模板</a>
+      <a class="on" href="pm-plan-wizard.html"><span class="dot"></span>生成计划</a>
+      <a href="pm-general-product-plan.html"><span class="dot"></span>产品规划</a>
+    </aside>
+
+    <main class="main">
+      <div class="top">
+        <div>
+          <div class="eyebrow">Plan wizard</div>
+          <h1>一键生成项目计划</h1>
+          <p class="sub">选择行业与项目类型模板，确认项目信息后生成阶段 / 里程碑 / 任务计划，并可进入工作台继续管理。</p>
+        </div>
+        <a class="btn" href="pm-templates.html">返回模板库</a>
+      </div>
+
+      <div class="steps" id="steps">
+        <div class="step on" data-step="1"><i>1</i>选择行业</div>
+        <div class="step" data-step="2"><i>2</i>选择项目类型</div>
+        <div class="step" data-step="3"><i>3</i>填写项目信息</div>
+        <div class="step" data-step="4"><i>4</i>预览并生成</div>
+      </div>
+
+      <section class="view on panel" id="step1">
+        <div class="ph"><div><h2 class="pt">选择行业</h2><p class="ps">决定默认阶段骨架与管控点</p></div></div>
+        <div class="choice-grid" id="industryChoices"></div>
+        <div class="footer-actions"><button class="btn primary" type="button" data-next="2">下一步</button></div>
+      </section>
+
+      <section class="view panel" id="step2">
+        <div class="ph"><div><h2 class="pt">选择项目类型</h2><p class="ps" id="typeHint">当前行业下的可用模板</p></div></div>
+        <div class="choice-grid" id="typeChoices"></div>
+        <div class="footer-actions">
+          <button class="btn" type="button" data-next="1">上一步</button>
+          <button class="btn primary" type="button" data-next="3">下一步</button>
+        </div>
+      </section>
+
+      <section class="view panel" id="step3">
+        <div class="ph"><div><h2 class="pt">项目基本信息</h2><p class="ps">将写入生成后的任务计划抬头</p></div></div>
+        <div class="grid">
+          <div class="field"><label>项目名称</label><input id="projName" value="省政务云二期扩容" /></div>
+          <div class="field"><label>客户</label><input id="projClient" value="省大数据局" /></div>
+          <div class="field"><label>计划开始</label><input id="projStart" type="date" value="2025-09-01" /></div>
+          <div class="field"><label>目标结束</label><input id="projEnd" type="date" value="2026-03-28" /></div>
+          <div class="field"><label>项目经理</label><input id="projPm" value="刘振华" /></div>
+          <div class="field"><label>来源</label>
+            <select id="projSource"><option>成交导入</option><option>手动创建</option></select>
+          </div>
+        </div>
+        <div class="footer-actions">
+          <button class="btn" type="button" data-next="2">上一步</button>
+          <button class="btn primary" type="button" data-next="4">预览计划</button>
+        </div>
+      </section>
+
+      <section class="view panel" id="step4">
+        <div class="ph">
+          <div>
+            <h2 class="pt">计划预览</h2>
+            <p class="ps" id="previewMeta">确认后一键生成并进入任务计划管理</p>
+          </div>
+          <span class="chip" id="previewTpl">模板</span>
+        </div>
+        <div class="wbs" id="wbs"></div>
+        <div class="success" id="genSuccess"><strong>已生成：</strong>阶段、里程碑与任务包已写入项目。可进入工作台「任务计划」继续编辑。</div>
+        <div class="footer-actions">
+          <button class="btn" type="button" data-next="3">返回修改</button>
+          <button class="btn primary" type="button" id="btnGenerate">一键生成项目计划</button>
+          <a class="btn" id="btnOpenPlan" href="pm-project-workspace.html#plan" style="display:none">打开任务计划</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const INDUSTRIES = [
+      { id: 'software', label: '高科技 / 软件', desc: '实施、定制开发、上线稳定' },
+      { id: 'ict', label: '系统集成 ICT', desc: '勘测、齐套、安装、初终验' },
+      { id: 'mfg', label: '制造交付', desc: '设计、排产、发货、安装调试' },
+      { id: 'svc', label: '专业服务', desc: '咨询培训、运维驻场' }
+    ];
+
+    const TYPE_MAP = {
+      software: [
+        { id: 'sw-impl', label: '实施交付', desc: '蓝图 → 配置 → UAT → 上线' },
+        { id: 'sw-custom', label: '定制开发', desc: '迭代开发与验收发布' }
+      ],
+      ict: [
+        { id: 'ict-si', label: '系统集成', desc: '勘测到终验完整链路' },
+        { id: 'ict-supply', label: '设备供货+安装', desc: '供货齐套与安装窗口' }
+      ],
+      mfg: [
+        { id: 'mfg-equip', label: '设备制造交付', desc: '设计确认到质保起算' }
+      ],
+      svc: [
+        { id: 'svc-consult', label: '咨询/培训', desc: 'SOW 驱动阶段汇报' },
+        { id: 'svc-onsite', label: '运维/驻场', desc: 'SLA 与月度汇报' }
+      ]
+    };
+
+    const PLANS = {
+      'sw-impl': [
+        { stage: '启动', tasks: [['项目启动会', '2d'], ['干系人地图', '1d'], ['环境准备清单', '2d']] },
+        { stage: '蓝图', tasks: [['需求访谈', '5d'], ['蓝图文档起草', '5d'], ['蓝图评审签字', '2d']] },
+        { stage: '配置开发', tasks: [['配置基线', '5d'], ['二次开发', '10d'], ['单元验证', '3d']] },
+        { stage: 'UAT', tasks: [['UAT 用例', '3d'], ['用户验收', '5d'], ['缺陷闭环', '4d']] },
+        { stage: '上线', tasks: [['上线检查表', '2d'], ['数据迁移', '3d'], ['用户培训', '2d']] },
+        { stage: '稳定运行', tasks: [['超护航值班', '5d'], ['问题关闭评审', '2d']] }
+      ],
+      'sw-custom': [
+        { stage: '需求澄清', tasks: [['范围边界确认', '2d'], ['验收标准', '2d']] },
+        { stage: '设计', tasks: [['架构设计', '3d'], ['接口契约评审', '2d']] },
+        { stage: '迭代开发', tasks: [['Sprint 计划', '1d'], ['功能开发', '10d'], ['演示验收', '2d']] },
+        { stage: '联调验收', tasks: [['集成测试', '4d'], ['客户验收', '3d']] },
+        { stage: '发布移交', tasks: [['发布清单', '2d'], ['维保交接', '2d']] }
+      ],
+      'ict-si': [
+        { stage: '勘测', tasks: [['现场勘测', '3d'], ['勘测报告', '2d'], ['风险登记', '1d']] },
+        { stage: '方案确认', tasks: [['详细设计', '5d'], ['方案确认签字', '2d']] },
+        { stage: '采购到货', tasks: [['采购下单', '2d'], ['物流跟踪', '5d'], ['开箱点验', '2d']] },
+        { stage: '安装调试', tasks: [['综合布线', '5d'], ['设备安装', '5d'], ['联调测试', '5d'], ['性能测试', '3d']] },
+        { stage: '初验', tasks: [['初验材料清单', '2d'], ['初验会议', '1d'], ['遗留项跟踪', '3d']] },
+        { stage: '终验', tasks: [['终验预演', '2d'], ['终验签字', '1d'], ['维保移交', '2d']] }
+      ],
+      'ict-supply': [
+        { stage: '需求确认', tasks: [['BOM 锁定', '2d'], ['到货地址确认', '1d']] },
+        { stage: '采购', tasks: [['采购下单', '2d'], ['交期跟踪', '5d']] },
+        { stage: '到货点验', tasks: [['到货签收', '1d'], ['点验报告', '1d']] },
+        { stage: '安装', tasks: [['安装窗口预约', '1d'], ['现场安装', '5d']] },
+        { stage: '验收', tasks: [['安装验收单', '1d'], ['移交客户', '1d']] }
+      ],
+      'mfg-equip': [
+        { stage: '设计确认', tasks: [['技术协议双签', '3d'], ['图纸确认', '3d']] },
+        { stage: '排产', tasks: [['排产计划发布', '2d'], ['物料齐套', '5d']] },
+        { stage: '发货', tasks: [['包装检验', '1d'], ['发货与物流', '3d']] },
+        { stage: '安装', tasks: [['安装窗口确认', '1d'], ['现场安装', '5d']] },
+        { stage: '调试', tasks: [['联调', '4d'], ['试运行记录', '3d']] },
+        { stage: '验收', tasks: [['验收证书', '1d']] },
+        { stage: '质保', tasks: [['培训交付', '2d'], ['质保起算', '1d']] }
+      ],
+      'svc-consult': [
+        { stage: 'SOW 确认', tasks: [['SOW 签字', '2d'], ['成果物清单', '1d']] },
+        { stage: '排期', tasks: [['顾问排期', '2d'], ['客户窗口对齐', '1d']] },
+        { stage: '执行', tasks: [['访谈调研', '5d'], ['工作坊', '3d'], ['培训交付', '3d']] },
+        { stage: '阶段汇报', tasks: [['中期汇报', '2d'], ['反馈纳入', '2d']] },
+        { stage: '验收', tasks: [['最终报告', '3d'], ['验收确认', '1d']] }
+      ],
+      'svc-onsite': [
+        { stage: '交接启动', tasks: [['交接检查表', '2d'], ['账号与资产盘点', '2d']] },
+        { stage: '例行运维', tasks: [['值班排班', '1d'], ['巡检执行', '持续'], ['变更窗口管理', '持续']] },
+        { stage: '月度汇报', tasks: [['可用性统计', '1d'], ['事件复盘', '1d']] },
+        { stage: '续约/关闭', tasks: [['续约建议书', '2d'], ['项目关闭评审', '1d']] }
+      ]
+    };
+
+    const state = {
+      step: 1,
+      industry: 'ict',
+      typeId: 'ict-si'
+    };
+
+    const params = new URLSearchParams(location.search);
+    const preset = params.get('tpl');
+    if (preset) {
+      for (const [ind, list] of Object.entries(TYPE_MAP)) {
+        if (list.some((t) => t.id === preset)) {
+          state.industry = ind;
+          state.typeId = preset;
+          state.step = 3;
+          break;
+        }
+      }
+    }
+
+    function renderIndustries() {
+      const box = document.getElementById('industryChoices');
+      box.innerHTML = INDUSTRIES.map((i) => `
+        <button class="choice${i.id === state.industry ? ' on' : ''}" type="button" data-ind="${i.id}">
+          <div class="t">${i.label}</div><div class="s">${i.desc}</div>
+        </button>`).join('');
+      box.querySelectorAll('.choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.industry = btn.dataset.ind;
+          state.typeId = TYPE_MAP[state.industry][0].id;
+          renderIndustries();
+        });
+      });
+    }
+
+    function renderTypes() {
+      document.getElementById('typeHint').textContent =
+        (INDUSTRIES.find((i) => i.id === state.industry) || {}).label + ' · 选择项目类型模板';
+      const box = document.getElementById('typeChoices');
+      const list = TYPE_MAP[state.industry] || [];
+      box.innerHTML = list.map((t) => `
+        <button class="choice${t.id === state.typeId ? ' on' : ''}" type="button" data-type="${t.id}">
+          <div class="t">${t.label}</div><div class="s">${t.desc}</div>
+        </button>`).join('');
+      box.querySelectorAll('.choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.typeId = btn.dataset.type;
+          renderTypes();
+        });
+      });
+    }
+
+    function renderPreview() {
+      const ind = INDUSTRIES.find((i) => i.id === state.industry);
+      const type = (TYPE_MAP[state.industry] || []).find((t) => t.id === state.typeId);
+      const name = document.getElementById('projName').value;
+      const start = document.getElementById('projStart').value;
+      const end = document.getElementById('projEnd').value;
+      document.getElementById('previewMeta').textContent =
+        `${name} · ${start} → ${end} · ${document.getElementById('projPm').value}`;
+      document.getElementById('previewTpl').textContent = `${ind.label} / ${type.label}`;
+
+      const plan = PLANS[state.typeId] || [];
+      const wbs = document.getElementById('wbs');
+      wbs.innerHTML = plan.map((block, idx) => `
+        <details class="wbs-stage" ${idx < 2 ? 'open' : ''}>
+          <summary>
+            <span>${String(idx + 1).padStart(2, '0')} ${block.stage}</span>
+            <span style="color:var(--ink-3);font-weight:600">${block.tasks.length} 任务</span>
+          </summary>
+          <div class="tasks">
+            ${block.tasks.map(([t, d]) => `
+              <div class="wbs-task">
+                <span>${t}</span>
+                <span style="color:var(--ink-3)">工期 ${d}</span>
+                <span style="color:var(--ink-3)">待分配</span>
+              </div>`).join('')}
+          </div>
+        </details>`).join('');
+    }
+
+    function showStep(n) {
+      state.step = n;
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('on'));
+      document.getElementById('step' + n).classList.add('on');
+      document.querySelectorAll('.step').forEach((s) => {
+        const sn = Number(s.dataset.step);
+        s.classList.toggle('on', sn === n);
+        s.classList.toggle('done', sn < n);
+      });
+      if (n === 1) renderIndustries();
+      if (n === 2) renderTypes();
+      if (n === 4) renderPreview();
+    }
+
+    document.querySelectorAll('[data-next]').forEach((btn) => {
+      btn.addEventListener('click', () => showStep(Number(btn.dataset.next)));
+    });
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      const payload = {
+        templateId: state.typeId,
+        industry: state.industry,
+        name: document.getElementById('projName').value,
+        client: document.getElementById('projClient').value,
+        start: document.getElementById('projStart').value,
+        end: document.getElementById('projEnd').value,
+        pm: document.getElementById('projPm').value,
+        source: document.getElementById('projSource').value,
+        plan: PLANS[state.typeId],
+        generatedAt: new Date().toISOString()
+      };
+      try { localStorage.setItem('launchpm.generatedPlan', JSON.stringify(payload)); } catch (e) {}
+      document.getElementById('genSuccess').classList.add('on');
+      const open = document.getElementById('btnOpenPlan');
+      open.style.display = 'inline-flex';
+      open.href = 'pm-project-workspace.html#plan';
+    });
+
+    showStep(state.step);
+  </script>
+</body>
+</html>
